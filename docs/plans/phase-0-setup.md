@@ -26,7 +26,7 @@ Budget: about 90 minutes, before the first studio. Branch: `chore/import-x1-host
 | 11 | Lint and format | Keep `cargo fmt --check` and `cargo clippy -- -D warnings` from the starter; add scripts `lint:rust` and `format:rust`. Add `oxlint` for our TypeScript only | All pass |
 | 12 | CI | `.github/workflows/ci.yml` on push and pull request: Node, Rust with the Wasm target, pnpm install, Playwright with deps, fmt, clippy, typecheck, `pnpm test`, build. Model it on the starter's `pages.yml` without the deploy job | Green run on the branch |
 | 13 | Guidance | Real commands into `AGENTS.md` and `README.md`; `docs-map.txt` rules for `rust/`, `src/visualizers/`, `src/garden/`; correct [architecture](../architecture.md) file names | `tack setup --check` passes |
-| 14 | tack sets | `tack set use go-rust`, `typescript`, `testing` | `tack set list` shows them active |
+| 14 | tack sets | Already active (2026-12-01): `go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`. On a new clone, run `tack set use NAME` for each | `tack set list` shows them active |
 
 ## Exit gate
 

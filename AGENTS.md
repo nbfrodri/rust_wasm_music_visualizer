@@ -29,7 +29,7 @@ Reviewed 2026-12-01.
 - Accepted, deferred to phase 0: CI in `.github/workflows/ci.yml` (no commands exist to run yet), tests (arrive with the host).
 - Not selected: PR template, issue templates, security policy, release automation, Docker.
 - Decisions: concept Resonant Garden; TypeScript for student-owned modules; course X1 host as the base (pending the professor's confirmation, ADR 0001).
-- tack sets to activate in phase 0: `go-rust`, `typescript`, `testing`; later `accessibility` (A2) and `performance` (A3).
+- tack sets active in the owner's clone since 2026-12-01: `go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`. Activation is local to a clone, not stored in the repository.
 
 ## Project capabilities
 Reuse existing local skills and agent definitions. Add and index project-local capabilities when authorized work demonstrates a reusable need; follow the lessons skill's project-capabilities policy. Do not create empty catalogs.

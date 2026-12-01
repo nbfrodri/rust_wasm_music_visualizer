@@ -89,13 +89,13 @@ The Three.js `InstancedMesh` and Rust platform-support links were written from m
 
 ## tack sets
 
-Sets load extra skills into every session, so only the ones the work needs are worth activating.
+All six sets below are active in the owner's clone since 2026-12-01. Activation is local to a clone. Sets load extra skills into every session, so drop one if it is not earning its place.
 
-| Set | Why | When |
+| Set | Why | Used most in |
 | --- | --- | --- |
-| `go-rust` | Rust review and memory-safety guidance, rust-analyzer | Phase 0 |
-| `typescript` | TypeScript patterns and language server | Phase 0 |
-| `testing` | Behavioural and browser tests, Playwright, property-based testing for the kernel bounds | Phase 0 |
+| `go-rust` | Rust review and memory-safety guidance, rust-analyzer | Phase 0, A1 |
+| `typescript` | TypeScript patterns and language server | Phase 0 onward |
+| `testing` | Behavioural and browser tests, Playwright, property-based testing for the kernel bounds | Every phase |
 | `accessibility` | Keyboard path, labels, status region, reduced motion (15 rubric points) | A2 |
 | `performance` | Measure before optimizing; weaker-device evidence | A3 |
 | `review` | Optional: an independent code review before each tag | Before `a1`, `a2`, `v1.0.0` |
