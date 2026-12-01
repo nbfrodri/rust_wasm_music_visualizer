@@ -1,0 +1,23 @@
+# AI-use declaration
+
+Work in progress. Entries marked TODO are for the student to fill in from what they actually ran and checked; they must not be written by a tool.
+
+## Tools and dates
+- Tool/model: Claude Code (Anthropic), models Claude Opus 5.5 and Claude Fable 5.2.
+- Dates or sessions: 2026-12-01, project setup and planning session.
+- What I supplied as context: the challenge brief (`docs/CHALLENGE.md`), the link to the professor's teaching pack, and my choices of concept (Resonant Garden) and web language (TypeScript).
+
+## Contributions
+- Explanation, planning or debugging assistance: read the brief and the professor's public teaching pack and X1 starter; proposed the Resonant Garden design, the kernel boundary and the studio roadmap; looked up current library versions.
+- Code or prose generated or transformed: all prose listed below was drafted by the tool from my choices. No application code has been written yet.
+- Files and sections affected: `README.md`, `AGENTS.md`, `docs/concept.md`, `docs/architecture.md`, `docs/roadmap.md`, `docs/plans/` (four phase plans), `docs/references.md`, `docs/adr/0001`–`0004`, `.editorconfig`, `.gitignore`, and the pre-filled parts of this file. The tool also created the GitHub repository and the commits.
+
+## Verification
+- Tests and commands I ran: TODO.
+- Behaviours I checked in the browser: TODO.
+- One suggestion I rejected and why: TODO.
+- One limitation or uncertainty that remains: TODO. Known so far: the design numbers in `docs/concept.md` are untested, and the professor has not yet confirmed that the starter host may be copied into a public repository.
+
+## Authorship statement
+I can explain the architecture, the feature-to-visual mapping, the main interaction path,
+and the failure behavior in my own words. I accept responsibility for the submitted work.
