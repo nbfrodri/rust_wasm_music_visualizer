@@ -26,7 +26,46 @@ The starter's choices are kept unless there is a reason to change them, because 
 | `@types/three` | not used | 0.187.0 | Add, matching the installed `three` minor |
 | Rust crates | none | — | None. The kernel stays dependency-free ([ADR 0002](adr/0002-scalar-c-abi-kernel.md)) |
 
-Considered and not planned: `wasm-bindgen` 0.2.130 and `wasm-pack` 0.15.1 (ADR 0002), `vitest` 5.1.2 (only if `node --test` cannot run our TypeScript tests), `@rive-app/webgl2` 2.55.1 (stretch work in the brief), React or React Three Fiber (the host is framework-free).
+## Research: candidates evaluated
+
+Researched 2026-12-01 through web search and the npm and crates.io registries. Pages could not be opened directly in that session, so verdicts rest on search summaries and registry metadata; read the linked source before relying on a detail.
+
+### Worth adding
+
+| Candidate | Version, license | Use | When |
+| --- | --- | --- | --- |
+| `lil-gui` | 0.21.0, MIT | Development-only panel to tune the **Designed** constants (frequencies, damping, bend curve) live. Not a substitute for the labelled, accessible controls | A1–A2, removed or hidden from the release build |
+| `stats-gl` | 4.2.3, MIT | FPS, CPU and GPU timing overlay for the weaker-device measurement, alongside `renderer.info` | A3 |
+| Spector.js | browser extension | Inspect draw calls and state when checking instancing and depth | A2–A3, no dependency |
+| `@axe-core/playwright` | 4.14.1, MPL-2.0 | Automated DOM and ARIA checks on the controls. It does not judge what the canvas draws or whether motion is reduced | A3 |
+| Playwright `reducedMotion: 'reduce'` | built in | Emulate the OS preference in a browser test; our render loop must still be checked, because CSS emulation cannot stop canvas drawing | A2–A3 |
+| `oxlint` | 1.96.0, MIT | Lint for our TypeScript, same tool as earlier coursework. No formatter over host files, to keep the diff against the starter small | Phase 0 |
+| `proptest` | 1.12.0, dev-dependency only | Property tests for kernel bounds: any `f32` in, finite bounded value out. Does not ship in the Wasm file, so [ADR 0002](adr/0002-scalar-c-abi-kernel.md) still holds | Optional, A3 |
+
+### Reference only, not adopted
+
+| Candidate | Finding | Why not |
+| --- | --- | --- |
+| Meyda 5.6.3 (MIT) | Real-time Web Audio feature extraction; RMS, spectral features, spectral flux. Last npm publish April 2024; its v6 beta changes how flux is computed | The host already extracts the features and that boundary is shared. Useful as vocabulary, and as a reference if the onset stretch goal is attempted |
+| Essentia.js 0.1.3 | Wasm port of Essentia with onset and tempo algorithms | AGPL-3.0 and last published in 2022; the license would bind this public repository |
+| `damped-springs` crate 1.0.0 | Rust port of Ryan Juckett's closed-form damped spring, precomputing coefficients per spring | The kernel must be student-authored. Read the article instead and write our own |
+| `wasm-bindgen` 0.2.130, `wasm-pack` 0.15.1 | Generated glue and types | [ADR 0002](adr/0002-scalar-c-abi-kernel.md) |
+| `wasm-opt` (binaryen 132), `twiggy` 0.8.0 | Size optimizer and size profiler for Wasm | The kernel is a few pure functions already built with `opt-level = "s"` and LTO; measure the file before adding a build step |
+| Three.js `WebGPURenderer` | Imported from `three/webgpu`, a different build | The brief's baseline is WebGL2; no feature we need requires it |
+| `three` 0.187 upgrade | Release notes for r181–r187 were not confirmed | Stay on the starter's `^0.180.0`; read the official migration guide before any upgrade |
+| `vitest` 5.1.2 | Test runner | Not needed: `node --test` ran a TypeScript test importing a `.ts` module on Node 26.12 (checked locally 2026-12-01) |
+| `fast-check` 4.11.0, Biome 2.6.9, Tweakpane 4.0.5, `three-perf` 1.0.11 | Alternatives to the choices above | One tool per job is enough |
+| React, React Three Fiber, `@rive-app/webgl2` | — | The host is framework-free; Rive is stretch work in the brief |
+
+### Technique references
+
+- **Damped spring, closed form:** Ryan Juckett, [Damped Springs](https://www.ryanjuckett.com/damped-springs/). Written for game developers; derives the under-, critically and over-damped cases. Check its formulas against [ADR 0004](adr/0004-closed-form-spring.md) before implementing; the article was not opened here.
+- **Instanced vegetation:** [al-ro's grass](https://al-ro.github.io/projects/grass) (100,000 instanced quads; wind as sine waves rotating vertices around the blade base), Codrops [How to make the fluffiest grass with Three.js](https://tympanus.net/codrops/2025/02/04/how-to-make-the-fluffiest-grass-with-three-js/) (`onBeforeCompile` on a standard material and a custom depth material so shadows follow the bend), the forum's [simple instanced grass example](https://discourse.threejs.org/t/simple-instanced-grass-example/26694).
+- **What we take from them:** bending in the vertex shader keeps the base fixed and curves the blade; when vertices are displaced, set `frustumCulled = false` or enlarge the bounds; shadows need the same displacement in the depth material. Their wind is a decorative sine wave; ours is spring state driven by audio, fed per instance. That is the stretch path after rigid rotation works.
+- **Analyser behaviour:** [`AnalyserNode.smoothingTimeConstant`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/smoothingTimeConstant) defaults to 0.8 and smooths frequency data only, not time-domain data. The host sets it to 0 so all smoothing is ours and explainable.
+- **Rust to Wasm without bindgen:** Surma, [Rust to WebAssembly the hard way](https://surma.dev/things/rust-to-webassembly/); size settings in the [Rust and WebAssembly book](https://rustwasm.github.io/book/reference/code-size.html).
+- **Three.js profiling:** [stats-gl](https://github.com/RenaudRohlinger/stats-gl), and the forum thread on [profiling tools](https://discourse.threejs.org/t/performance-profiling-tools-cpu-gpu/17469).
+- **Reduced motion in tests:** Microsoft Edge DevTools, [verify a page is usable with animation turned off](https://learn.microsoft.com/microsoft-edge/devtools-guide-chromium/accessibility/test-reduced-ui-motion).
 
 ## Tooling on this machine
 
@@ -59,6 +98,7 @@ Sets load extra skills into every session, so only the ones the work needs are w
 | `testing` | Behavioural and browser tests, Playwright, property-based testing for the kernel bounds | Phase 0 |
 | `accessibility` | Keyboard path, labels, status region, reduced motion (15 rubric points) | A2 |
 | `performance` | Measure before optimizing; weaker-device evidence | A3 |
+| `review` | Optional: an independent code review before each tag | Before `a1`, `a2`, `v1.0.0` |
 
 Not needed: `react`, `motion` (aimed at UI animation, not a 3D scene), `design` unless the control panel gets a visual redesign.
 

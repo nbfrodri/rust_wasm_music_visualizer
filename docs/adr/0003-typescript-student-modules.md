@@ -17,4 +17,4 @@ Write the modules we own in TypeScript: the kernel loader, the visualizer and th
 ## Consequences
 
 - The host's exports that we consume get a small declaration or JSDoc types, only where we call them.
-- Unit tests for our modules should run under `node --test`, which strips types natively on current Node. Verify this with the installed Node before relying on it; fall back to Vitest only if it fails.
+- Unit tests for our modules run under `node --test`, which strips types natively. Checked 2026-12-01 on Node 26.12 with a test importing a `.ts` module; still to confirm with a test that imports `three`.

@@ -23,7 +23,7 @@ Budget: about 90 minutes, before the first studio. Branch: `chore/import-x1-host
 | 8 | Credits | `CREDITS.md`: host source, author, commit, what was removed; the test tone's origin | File links to the starter repository |
 | 9 | TypeScript | `pnpm add -D typescript @types/three` (types matching the installed `three` minor); `tsconfig.json` with `strict`, `noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`; script `typecheck` | `pnpm run typecheck` passes on an empty `src/kernel.ts` |
 | 10 | Test-runner spike | One throwaway `test/spike.test.ts` importing a `.ts` module, run with `node --test` | Passes: keep `node --test` and extend `test:unit` to `*.test.ts`. Fails: add Vitest and note it in [ADR 0003](../adr/0003-typescript-student-modules.md) |
-| 11 | Lint and format | Keep `cargo fmt --check` and `cargo clippy -- -D warnings` from the starter; add scripts `lint:rust` and `format:rust` | Both pass on the host kernel |
+| 11 | Lint and format | Keep `cargo fmt --check` and `cargo clippy -- -D warnings` from the starter; add scripts `lint:rust` and `format:rust`. Add `oxlint` for our TypeScript only | All pass |
 | 12 | CI | `.github/workflows/ci.yml` on push and pull request: Node, Rust with the Wasm target, pnpm install, Playwright with deps, fmt, clippy, typecheck, `pnpm test`, build. Model it on the starter's `pages.yml` without the deploy job | Green run on the branch |
 | 13 | Guidance | Real commands into `AGENTS.md` and `README.md`; `docs-map.txt` rules for `rust/`, `src/visualizers/`, `src/garden/`; correct [architecture](../architecture.md) file names | `tack setup --check` passes |
 | 14 | tack sets | `tack set use go-rust`, `typescript`, `testing` | `tack set list` shows them active |
