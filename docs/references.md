@@ -89,6 +89,8 @@ The Three.js `InstancedMesh` and Rust platform-support links were written from m
 
 ## tack sets
 
+[tack](https://github.com/nbfrodri/agent-tack) is the project owner's own setup for AI coding assistants, used throughout development. Its role here is described in the [README](../README.md#development-process).
+
 All six sets below are active in the owner's clone since 2026-12-01. Activation is local to a clone. Sets load extra skills into every session, so drop one if it is not earning its place.
 
 | Set | Why | Used most in |

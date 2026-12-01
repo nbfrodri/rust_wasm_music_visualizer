@@ -4,6 +4,7 @@ Work in progress. Entries marked TODO are for the student to fill in from what t
 
 ## Tools and dates
 - Tool/model: Claude Code (Anthropic), models Claude Opus 5.5 and Claude Fable 5.2.
+- Assistant configuration: [tack](https://github.com/nbfrodri/agent-tack), my own open-source setup (instructions, skill sets, hooks and workflow rules for the assistant). Active sets: `go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`.
 - Dates or sessions: 2026-12-01, project setup and planning session.
 - What I supplied as context: the challenge brief (`docs/CHALLENGE.md`), the link to the professor's teaching pack, and my choices of concept (Resonant Garden) and web language (TypeScript).
 

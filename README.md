@@ -13,3 +13,14 @@
 - [Decisions](docs/adr/)
 - [References, libraries and tooling](docs/references.md)
 - [AI-use declaration](AI-USE.md)
+
+## Development process
+
+Development is assisted by [tack](https://github.com/nbfrodri/agent-tack), my own open-source setup for AI coding assistants. In this project it provides:
+
+- the agent guidance files (`AGENTS.md`, `CLAUDE.md`, `docs/architecture.md`, `docs-map.txt`), scaffolded by tack and then written for this project;
+- the working rules the assistant follows: a branch per change, Conventional Commits, tests before behaviour changes, documentation kept in step with the code;
+- sets of skills activated for this project (`go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`), listed in [references](docs/references.md#tack-sets);
+- hooks that guard commands and check the work before the assistant stops.
+
+tack configures the assistant; it does not write code by itself. What the assistant contributed and how it was verified is recorded in the [AI-use declaration](AI-USE.md).
