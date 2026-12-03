@@ -18,7 +18,7 @@ Done on 2026-12-03, branch `chore/import-x1-host`, merged into `main` after the 
 | 7–8 | Import committed as `d8315a7`; `CREDITS.md` written |
 | 9–10 | TypeScript 7.0.2 with `@types/three` 0.180 and `@types/node`; `node --test` ran a `.ts` test importing `three` |
 | 11 | `pnpm run check` runs rustfmt, clippy, oxlint (warnings denied) and `tsc --noEmit`; the host passes all four |
-| 12 | `.github/workflows/ci.yml` written and validated with actionlint; **not run on GitHub yet** |
+| 12 | `.github/workflows/ci.yml` written and validated with actionlint; first run on GitHub passed in about 3 minutes (2026-12-03) |
 | 13–14 | Commands in README and `AGENTS.md`, docs-map rules added, sets active |
 
 Also changed, not in the original steps: the Pages base path now uses this repository's name, and headless Chromium rendered the host at about 11 frames per second with software WebGL on this machine, so browser-test timings say nothing about real performance.
