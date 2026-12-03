@@ -96,11 +96,12 @@ The module adds and removes only its own root group. It does not change the scen
 | --- | --- |
 | Wasm file missing or fails to instantiate | Playback is not started disconnected from the visual; status region explains how to recover |
 | WebGL2 unavailable or context lost | Audio pauses, status message shown, controls stay usable; restoring the context re-enables Play |
-| Invalid or undecodable file | Current track is kept, a readable message is shown |
+| A file that is not audio, or is empty | Refused before loading: the current track keeps playing and a message says what to choose |
+| An audio file the browser cannot decode | It replaces the track, because only loading reveals it is broken. Playback stops, the message says to choose another file or use the test tone, and every control stays usable |
 | Non-finite numbers at the kernel boundary | Clamped to silence inside Rust |
 | No usable GPU, or frames that stay slow | The garden drops its shadows, then draws half and a quarter of its plants; sound, controls and motion keep working |
 
-The first three are inherited from the host and must be re-verified after our edits.
+The first four are inherited from the host and were re-verified after our edits; each has a browser test, listed in [A3 evidence](evidence/a3.md).
 
 Springs are fed the raw features, because the spring is itself the smoothing. The host still smooths every feature with `smooth` for the meters, and the smoothed `rms` becomes daylight. Pausing stops the sound, not the stems: features go to zero and the springs decay on their own.
 
@@ -128,6 +129,19 @@ A plant's turn comes from a second seeded stream used only for looks, so changin
 | Wind direction | `values.windRadians` | Direction in the ground plane that stems lean toward; changes the picture, not the simulation |
 
 Under reduced motion the visualizer draws every bend as zero; daylight and glow still change, smoothed by the host with a time constant of at least 0.6 s. Measurements are in [A2 evidence](evidence/a2.md).
+
+## Checks and release
+
+| Layer | Where | Runs |
+| --- | --- | --- |
+| Kernel maths | `rust/src/lib.rs` | `cargo test`, natively |
+| Modules through the compiled kernel | `test/*.test.ts`, `test/*.test.mjs` | `node --test`; no browser |
+| Wasm boundary | `test/wasm-boundary.mjs` | Node, against the built `.wasm` |
+| The page | `test/e2e/instrument.spec.js` (host's suite, extended), `test/e2e/release.spec.ts` (release checks), helpers in `test/e2e/support.ts` | Playwright in Chromium, against the production build |
+
+The page exposes its state to the browser tests through `window.orreryTest()`, only when opened with `?test`.
+
+CI (`.github/workflows/ci.yml`) runs `pnpm run check` and `pnpm test` on every pull request and on every push to `main`. On `main` only, and only after those pass, a second job builds the site for the `/rust_wasm_music_visualizer/` path and publishes `dist/` to GitHub Pages. That job alone can publish; pull requests cannot reach it.
 
 ## Decisions
 

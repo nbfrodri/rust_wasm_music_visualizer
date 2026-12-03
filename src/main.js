@@ -88,6 +88,8 @@ function resize() {
   camera.updateProjectionMatrix();
   if ($('drift').checked) placeCamera(0);
   visualizer?.resize({ width, height, pixelRatio });
+  // Resizing empties the canvas, and this runs after the frame was drawn: draw it again or it shows empty.
+  if (!contextLost) renderer.render(scene, camera);
 }
 
 try {

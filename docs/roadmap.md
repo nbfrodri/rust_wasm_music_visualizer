@@ -9,7 +9,7 @@ Three studios of four hours, one product that accumulates, preceded by a short s
 | 0. Setup (done) | Course host running and tested here, with TypeScript, CI and credits | ~90 min, before the first studio | [phase-0-setup.md](plans/phase-0-setup.md) | — |
 | A1. Signal to form (done) | Our Rust kernel bends one stem; silence-safe; one prediction checked | 240 min | [phase-a1-signal-to-form.md](plans/phase-a1-signal-to-form.md) | `v0.1.0` |
 | A2. Playable composition (done) | Full instanced garden, two controls, deterministic transport, reduced motion | 240 min | [phase-a2-playable-composition.md](plans/phase-a2-playable-composition.md) | `v0.2.0` |
-| A3. Exhibition release | Hardened, evidenced, credited, declared and defended | 240 min | [phase-a3-exhibition-release.md](plans/phase-a3-exhibition-release.md) | `v1.0.0` |
+| A3. Exhibition release (built; declaration and defence are the student's) | Hardened, evidenced, credited, declared and defended | 240 min | [phase-a3-exhibition-release.md](plans/phase-a3-exhibition-release.md) | `v1.0.0` |
 
 Each phase starts only when the previous exit gate is met. A phase that overruns cuts scope in the order its plan lists; it does not borrow from the next phase's gate.
 

@@ -2,7 +2,9 @@
 
 **Resonant Garden**: an audiovisual instrument where local audio bends a bed of plants in a depth-tested 3D scene, through Web Audio → Rust/WebAssembly → Three.js. Built for the UDIT "Make Sound Visible" challenge.
 
-> Status: A2 done. A garden of 160 stems in three species bends through the Rust kernel and settles in silence, with Resilience and Wind direction controls. See the [general plan](docs/roadmap.md) and the evidence for [A1](docs/evidence/a1.md) and [A2](docs/evidence/a2.md).
+> Status: A3 release. A garden of 160 plants in three species bends through the Rust kernel and settles in silence, with Resilience and Wind direction controls. Tested, measured and credited; the evidence is in [A1](docs/evidence/a1.md), [A2](docs/evidence/a2.md) and [A3](docs/evidence/a3.md), and the plan in the [general plan](docs/roadmap.md).
+>
+> Live: <https://nbfrodri.github.io/rust_wasm_music_visualizer/>, published from `main` by CI.
 
 ## Run
 
@@ -21,7 +23,7 @@ Open the URL Vite prints. The Wasm kernel is built automatically before the dev 
 ```sh
 pnpm exec playwright install chromium   # once
 pnpm run check   # rustfmt, clippy, oxlint, type check
-pnpm test        # Rust, unit, Wasm ABI and Chromium tests
+pnpm test        # Rust, unit, Wasm ABI and Chromium tests (about four minutes; needs port 4173 free)
 pnpm run build
 ```
 
@@ -33,6 +35,7 @@ pnpm run build
 - [General plan](docs/roadmap.md) and the detailed plan for each phase in [docs/plans](docs/plans/)
 - [Decisions](docs/adr/)
 - [References, libraries and tooling](docs/references.md)
+- Evidence: [A1](docs/evidence/a1.md) (one prediction checked), [A2](docs/evidence/a2.md) (composition, controls, frame time), [A3](docs/evidence/a3.md) (test audit, failure states, weaker device, accessibility)
 - [AI-use declaration](AI-USE.md) and [credits](CREDITS.md)
 
 ## Development process
@@ -41,7 +44,7 @@ Development is assisted by [tack](https://github.com/nbfrodri/agent-tack), my ow
 
 - the agent guidance files (`AGENTS.md`, `CLAUDE.md`, `docs/architecture.md`, `docs-map.txt`), scaffolded by tack and then written for this project;
 - the working rules the assistant follows: a branch per change, Conventional Commits, tests before behaviour changes, documentation kept in step with the code;
-- sets of skills activated for this project (`go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`), listed in [references](docs/references.md#tack-sets);
+- sets of skills activated for this project (`go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`, and for the release `security` and `devops`), listed in [references](docs/references.md#tack-sets);
 - hooks that guard commands and check the work before the assistant stops.
 
 tack configures the assistant; it does not write code by itself. What the assistant contributed and how it was verified is recorded in the [AI-use declaration](AI-USE.md).
