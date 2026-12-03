@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Tidal Orrery: a local audio-driven kinetic sculpture, built with Rust, WebAssembly and Three.js at UDIT." />
+    <meta name="description" content="Resonant Garden: local audio bends a small garden, built with Rust, WebAssembly and Three.js at UDIT." />
     <link rel="icon" href="data:," />
-    <title>Tidal Orrery — a listening sculpture</title>
+    <title>Resonant Garden — sound you can watch settle</title>
   </head>
   <body>
     <main class="app-shell">
       <header class="masthead">
-        <div><h1>Tidal Orrery</h1><p>A listening sculpture. Your music opens the mechanism.</p></div>
+        <div><h1>Resonant Garden</h1><p>Sound bends the garden. Watch how long it takes to settle.</p></div>
         <button id="help-toggle" type="button" aria-expanded="false" aria-controls="help">How to play <kbd>?</kbd></button>
       </header>
       <noscript><p>This instrument needs JavaScript and WebGL2. Enable JavaScript to load the local audio controls.</p></noscript>
       <div class="instrument">
-        <section class="stage" aria-label="Tidal Orrery sculpture">
-          <canvas id="scene" tabindex="0" aria-label="3D kinetic sculpture. Drag to orbit, scroll to zoom, or use the view angle control." aria-describedby="mapping-note"></canvas>
+        <section class="stage" aria-label="Resonant Garden scene">
+          <canvas id="scene" tabindex="0" aria-label="3D garden that bends with the sound. Drag to orbit, scroll to zoom, or use the view angle control." aria-describedby="mapping-note"></canvas>
           <div class="stage-top"><span>Designed motion / computed sound</span><span id="fps-readout">Waiting for renderer</span></div>
           <div class="stage-bottom"><span id="motion-note">Drag to orbit. Scroll to explore.</span><button id="stage-play" class="stage-play primary" type="button" disabled>Play</button><button id="view-reset" type="button">Center view</button></div>
           <p id="render-error" role="alert" hidden></p>
@@ -48,19 +48,19 @@
         </section>
       </div>
       <section class="readings" aria-label="Computed audio features">
-        <div><label for="rms-meter">Energy <span>opens the vanes</span></label><div><meter id="rms-meter" min="0" max="1" value="0"></meter><output id="rms-output" aria-live="off">0%</output></div></div>
-        <div><label for="bass-meter">Bass <span>opens + warms</span></label><div><meter id="bass-meter" min="0" max="1" value="0"></meter><output id="bass-output" aria-live="off">0%</output></div></div>
-        <div><label for="mid-meter">Mids <span>turn the assembly</span></label><div><meter id="mid-meter" min="0" max="1" value="0"></meter><output id="mid-output" aria-live="off">0%</output></div></div>
-        <div><label for="high-meter">Highs <span>light the edges</span></label><div><meter id="high-meter" min="0" max="1" value="0"></meter><output id="high-output" aria-live="off">0%</output></div></div>
+        <div><label for="rms-meter">Energy <span>brightens the day</span></label><div><meter id="rms-meter" min="0" max="1" value="0"></meter><output id="rms-output" aria-live="off">0%</output></div></div>
+        <div><label for="bass-meter">Bass <span>bends the reed</span></label><div><meter id="bass-meter" min="0" max="1" value="0"></meter><output id="bass-output" aria-live="off">0%</output></div></div>
+        <div><label for="mid-meter">Mids <span>measured, not drawn yet</span></label><div><meter id="mid-meter" min="0" max="1" value="0"></meter><output id="mid-output" aria-live="off">0%</output></div></div>
+        <div><label for="high-meter">Highs <span>measured, not drawn yet</span></label><div><meter id="high-meter" min="0" max="1" value="0"></meter><output id="high-output" aria-live="off">0%</output></div></div>
         <div class="bpm-readout"><span>Rhythm estimate</span><output id="bpm-output" aria-live="off">— BPM</output></div>
       </section>
       <section id="help" class="help" hidden aria-labelledby="help-heading">
         <h2 id="help-heading" tabindex="-1">Play, listen, look.</h2>
-        <p>Choose an audio file, then press Play. The sculpture keeps a slow authored orbit even before playback; the music changes its opening, scale and light. Reduce motion freezes the spatial movement. Reset pauses and rewinds the current track, restores controls, and centers the camera.</p>
+        <p>Choose an audio file, then press Play. Bass pushes the reed over and overall level brightens the light. When the sound stops, the reed keeps swaying and settles on its own; in silence it stands still. Reduce motion freezes the spatial movement. Reset pauses and rewinds the current track, restores controls, and centers the camera.</p>
         <dl class="shortcuts"><div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div><div><dt><kbd>L</kbd></dt><dd>Loop</dd></div><div><dt><kbd>M</kbd></dt><dd>Mute</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Seek 5 seconds</dd></div><div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Gain ±5%</dd></div><div><dt><kbd>R</kbd></dt><dd>Reset</dd></div><div><dt><kbd>?</kbd></dt><dd>Show / hide help</dd></div></dl>
-        <p>Focused form controls keep their native keys. Space activates a focused button. Reduced motion fixes the sculpture and camera while retaining slow lighting feedback. You can still move the camera deliberately.</p>
+        <p>Focused form controls keep their native keys. Space activates a focused button. Reduced motion keeps the garden and camera still while retaining slow lighting feedback. You can still move the camera deliberately.</p>
       </section>
-      <footer><p id="mapping-note">An artistic mapping, not an acoustic simulation. <a href="./architecture.html">See how it works</a></p><p>Rubén Vega Balbás / UDIT · Track rights cleared for this demo</p></footer>
+      <footer><p id="mapping-note">An artistic mapping, not an acoustic simulation. <a href="./architecture.html">See how it works</a></p><p>Resonant Garden by nbfrodri · built on the UDIT course host by Rubén Vega Balbás</p></footer>
     </main>
     <script type="module" src="./src/main.js"></script>
   </body>

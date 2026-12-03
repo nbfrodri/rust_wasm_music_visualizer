@@ -16,7 +16,7 @@
 		"test:browser": "pnpm run build:wasm && node test/wasm-boundary.mjs",
 		"test:e2e": "playwright test",
 		"test:rust": "cargo test --manifest-path rust/Cargo.toml -- --test-threads=1",
-		"test:unit": "node --test \"test/*.test.mjs\" \"test/*.test.ts\"",
+		"test:unit": "pnpm run build:wasm && node --test \"test/*.test.mjs\" \"test/*.test.ts\"",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
