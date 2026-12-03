@@ -38,9 +38,9 @@ The browser suite takes about a minute and a half; run the narrower suites while
 Reviewed 2026-12-01.
 
 - Accepted and created: `.editorconfig`, `.gitignore`, ADRs in `docs/adr/`, `AI-USE.md`, README.
-- Added in phase 0 (2026-12-03): the course host and its tests, `CREDITS.md`, TypeScript, oxlint, CI in `.github/workflows/ci.yml`. CI has not run yet: the host files are not pushed until the professor confirms (ADR 0001).
+- Added in phase 0 (2026-12-03): the course host and its tests, `CREDITS.md`, TypeScript, oxlint, CI in `.github/workflows/ci.yml`.
 - Not selected: PR template, issue templates, security policy, release automation, Docker.
-- Decisions: concept Resonant Garden; TypeScript for student-owned modules; course X1 host as the base (pending the professor's confirmation, ADR 0001).
+- Decisions: concept Resonant Garden; TypeScript for student-owned modules; course X1 host as the base (ADR 0001; the professor gave permission to publish it, reported by the owner on 2026-12-03).
 - tack sets active in the owner's clone since 2026-12-01: `go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`. Activation is local to a clone, not stored in the repository.
 
 ## Project capabilities

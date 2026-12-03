@@ -1,6 +1,6 @@
 # ADR 0001: Start from the course X1 host
 
-Status: proposed (2026-12-01). Needs the professor's confirmation, see Open questions.
+Status: accepted (2026-12-03). The professor gave permission to publish the host in this repository.
 
 ## Context
 
@@ -24,5 +24,5 @@ Copy the X1 slice (pinned at commit `8850af1`) into this repository as the host.
 
 ## Open questions
 
-- The starter repository has no license file. Confirm with the professor that students may copy the host into a public repository, and how to credit it.
+- Resolved 2026-12-03: the starter repository has no license file, and the professor gave permission to copy the host into this public repository. It is credited in `CREDITS.md`; adjust the wording there if the professor asks for a specific form.
 - The bundled track "Thais Theme · Owls" is cleared for the professor's demo only. Do not copy it; ship only the synthetic test tone and let users pick local files.

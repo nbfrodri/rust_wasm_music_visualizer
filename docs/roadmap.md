@@ -1,12 +1,12 @@
 # General plan
 
-Three studios of four hours, one product that accumulates, preceded by a short setup. Each phase has its own detailed plan with ordered steps, time boxes, tests and an exit gate taken from [CHALLENGE.md](CHALLENGE.md). Phase 0 was completed locally on 2026-12-03; the rest is not started.
+Three studios of four hours, one product that accumulates, preceded by a short setup. Each phase has its own detailed plan with ordered steps, time boxes, tests and an exit gate taken from [CHALLENGE.md](CHALLENGE.md). Phase 0 was completed on 2026-12-03; the rest is not started.
 
 ## Phases
 
 | Phase | Outcome | Budget | Detailed plan | Tag |
 | --- | --- | --- | --- | --- |
-| 0. Setup (done locally) | Course host running and tested here, with TypeScript, CI and credits | ~90 min, before the first studio | [phase-0-setup.md](plans/phase-0-setup.md) | — |
+| 0. Setup (done) | Course host running and tested here, with TypeScript, CI and credits | ~90 min, before the first studio | [phase-0-setup.md](plans/phase-0-setup.md) | — |
 | A1. Signal to form | Our Rust kernel bends one stem; silence-safe; one prediction checked | 240 min | [phase-a1-signal-to-form.md](plans/phase-a1-signal-to-form.md) | `a1` |
 | A2. Playable composition | Full instanced garden, two controls, deterministic transport, reduced motion | 240 min | [phase-a2-playable-composition.md](plans/phase-a2-playable-composition.md) | `a2` |
 | A3. Exhibition release | Hardened, evidenced, credited, declared and defended | 240 min | [phase-a3-exhibition-release.md](plans/phase-a3-exhibition-release.md) | `v1.0.0` |
@@ -30,7 +30,6 @@ The course host supplies audio transport, feature extraction, the shell and its 
 
 | Question | Blocks | Owner |
 | --- | --- | --- |
-| May the host be copied into a public repository, and how should it be credited? | Pushing phase 0 | Ask the professor |
 | Which common benchmark track will the class use? | A3 measurements | Ask the professor |
 | Is a tagged starter commit required instead of `8850af1`? | Phase 0, step 1 | Ask the professor |
 

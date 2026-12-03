@@ -6,7 +6,7 @@ Budget: about 90 minutes, before the first studio. Branch: `chore/import-x1-host
 
 ## Status
 
-Done locally on 2026-12-03, branch `chore/import-x1-host`. Not pushed: the professor's confirmation is still pending.
+Done on 2026-12-03, branch `chore/import-x1-host`, merged into `main` after the professor gave permission to publish the host.
 
 | Step | Result |
 | --- | --- |

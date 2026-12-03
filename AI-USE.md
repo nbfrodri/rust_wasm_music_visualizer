@@ -17,7 +17,7 @@ Work in progress. Entries marked TODO are for the student to fill in from what t
 - Tests and commands I ran: TODO.
 - Behaviours I checked in the browser: TODO.
 - One suggestion I rejected and why: TODO.
-- One limitation or uncertainty that remains: TODO. Known so far: the design numbers in `docs/concept.md` are untested, and the professor has not yet confirmed that the starter host may be copied into a public repository.
+- One limitation or uncertainty that remains: TODO. Known so far: the design numbers in `docs/concept.md` are untested.
 
 ## Authorship statement
 I can explain the architecture, the feature-to-visual mapping, the main interaction path,
