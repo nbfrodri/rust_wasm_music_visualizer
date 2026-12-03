@@ -28,17 +28,23 @@ export interface Kernel {
 	): number;
 }
 
-const EXPORTS = ['smooth', 'bend_target', 'spring_position', 'spring_velocity'] as const;
+type KernelFunction = (...args: number[]) => number;
 
 /** Instantiate the compiled kernel and check that every expected function is there. */
 export async function instantiateKernel(bytes: BufferSource): Promise<Kernel> {
 	const { instance } = await WebAssembly.instantiate(bytes);
-	for (const name of EXPORTS) {
-		if (typeof instance.exports[name] !== 'function') {
-			throw new Error(`Missing kernel export: ${name}`);
-		}
-	}
-	return instance.exports as unknown as Kernel;
+	const exported = (name: keyof Kernel): KernelFunction => {
+		const value = instance.exports[name];
+		if (typeof value !== 'function') throw new Error(`Missing kernel export: ${name}`);
+		// WebAssembly types an export as a bare Function; the kernel's are f32 in, f32 out.
+		return value as KernelFunction;
+	};
+	return {
+		smooth: exported('smooth'),
+		bend_target: exported('bend_target'),
+		spring_position: exported('spring_position'),
+		spring_velocity: exported('spring_velocity'),
+	};
 }
 
 /** Fetch and instantiate the kernel. Throws with a short reason the host can show. */
