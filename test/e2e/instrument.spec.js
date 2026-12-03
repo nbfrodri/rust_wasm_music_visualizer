@@ -49,7 +49,7 @@ test('fresh load, local audio, mapped response, gain, mute, seek, loop and all s
   await expect.poll(async () => (await diagnostic(page)).features.bass).toBeGreaterThan(0.12);
   const loud = (await diagnostic(page)).features.rms;
   await capture(page, 'desktop-playing.png');
-  expect((await diagnostic(page)).values.aperture).toBeGreaterThan(0.25);
+  await expect.poll(async () => (await diagnostic(page)).values.bends[0]).toBeGreaterThan(0.2);
   await setRange(page, 'gain', 0.2);
   await expect.poll(async () => (await diagnostic(page)).features.rms).toBeLessThan(loud * 0.6);
   await page.locator('#scene').focus();
@@ -169,9 +169,37 @@ test('missing Wasm has an actionable message and prevents disconnected playback'
 test('production Pages subpath includes architecture and local assets', async ({ page }) => {
   await ready(page);
   await page.getByRole('link', { name: 'See how it works' }).click();
-  await expect(page.getByRole('heading', { name: 'From sound to sculpture' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'From sound to garden' })).toBeVisible();
   await page.getByRole('link', { name: 'Return to the instrument' }).click();
-  await expect(page.getByRole('heading', { name: 'Tidal Orrery', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resonant Garden', exact: true })).toBeVisible();
+});
+
+test('the reed bends with bass, keeps swaying after a pause, and seek and reset bring it to rest', async ({ page }) => {
+  const bend = async () => (await diagnostic(page)).values.bends[0];
+  await ready(page);
+  expect(await bend()).toBe(0);
+  await page.locator('#file').setInputFiles(waveFile());
+  await page.locator('#play').click();
+  await expect.poll(bend).toBeGreaterThan(0.2);
+  // Pausing stops the sound, not the stem: it is still swinging, then settles on its own.
+  await page.locator('#play').click();
+  await expect.poll(async () => (await diagnostic(page)).playing).toBe(false);
+  expect(Math.abs(await bend())).toBeGreaterThan(0.02);
+  await expect.poll(async () => Math.abs(await bend()), { timeout: 20000 }).toBeLessThan(0.01);
+  // Reset clears the stem at once, even from a loud passage.
+  await page.locator('#play').click();
+  await expect.poll(bend).toBeGreaterThan(0.2);
+  await page.locator('#reset').click();
+  expect(await bend()).toBe(0);
+  await page.waitForTimeout(400);
+  expect(await bend()).toBe(0);
+  // Seeking is a discontinuity: no sway is inherited. 13 s is inside the file's silence.
+  await page.locator('#play').click();
+  await expect.poll(bend).toBeGreaterThan(0.2);
+  await setRange(page, 'seek', 13);
+  await expect.poll(bend).toBe(0);
+  await page.waitForTimeout(400);
+  expect(await bend()).toBe(0);
 });
 
 test('WebGL context loss pauses audio and recovers without a new graph', async ({ page }) => {

@@ -2,7 +2,7 @@
 
 **Resonant Garden**: an audiovisual instrument where local audio bends a bed of plants in a depth-tested 3D scene, through Web Audio → Rust/WebAssembly → Three.js. Built for the UDIT "Make Sound Visible" challenge.
 
-> Status: phase 0 done. The course host runs here with its reference sculpture ("Tidal Orrery"); the garden itself is built in phases A1–A3. See the [general plan](docs/roadmap.md).
+> Status: A1 done. One bass reed bends through the Rust kernel and settles in silence; the full garden and its controls come in A2. See the [general plan](docs/roadmap.md) and the [A1 evidence](docs/evidence/a1.md).
 
 ## Run
 

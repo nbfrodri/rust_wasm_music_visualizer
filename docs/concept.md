@@ -1,6 +1,6 @@
 # Concept: Resonant Garden
 
-Status: proposed design, nothing implemented yet. Numbers marked **Designed** are starting values to tune and verify in the browser; they are not measurements.
+Status: A1 built one bass reed; the rest of this page is still the design for A2. Numbers marked **Designed** are starting values to tune and verify in the browser; they are not measurements. The first prediction below was checked: see [A1 evidence](evidence/a1.md).
 
 ## Concept statement
 

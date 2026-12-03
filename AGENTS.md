@@ -1,6 +1,6 @@
 # Project instructions
 
-Resonant Garden: a student project for the UDIT "Make Sound Visible" challenge. Local audio drives a 3D garden through Web Audio → Rust/Wasm → Three.js. Phase 0 is done: the course host runs here with its reference visualizer and kernel; ours are built in phases A1–A3.
+Resonant Garden: a student project for the UDIT "Make Sound Visible" challenge. Local audio drives a 3D garden through Web Audio → Rust/Wasm → Three.js. A1 is done: one bass reed driven by our kernel on the course host. A2 builds the full garden and its controls.
 
 This is assessed individual work. The student must be able to explain every line submitted, and AI assistance is declared in `AI-USE.md`. Keep that file truthful: record what was actually generated, run and checked, and never fill in the student's verification or authorship answers for them.
 
@@ -12,7 +12,7 @@ Verified on 2026-12-03 (Node 26.12, pnpm 12.15, rustc 1.100.1). Source: `package
 | `pnpm install` | Install dependencies |
 | `pnpm run dev` | Build the Wasm kernel, then start Vite |
 | `pnpm run check` | `cargo fmt --check`, clippy with warnings denied, oxlint with warnings denied, `tsc --noEmit` |
-| `pnpm test` | Rust tests, unit tests (`node --test`, `.mjs` and `.ts`), Wasm ABI check, Playwright in Chromium |
+| `pnpm test` | Rust tests, unit tests (`node --test`, `.mjs` and `.ts`; builds the Wasm first because they load it), Wasm ABI check, Playwright in Chromium |
 | `pnpm run test:rust`, `test:unit`, `test:browser`, `test:e2e` | One suite at a time; `test:browser` is the Node Wasm ABI check, `test:e2e` is the real browser |
 | `pnpm run build` | Production build into `dist/` |
 

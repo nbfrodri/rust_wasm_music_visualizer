@@ -3,7 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AudioTransport } from './audio.js';
 import { clamp, formatTime, silence } from './features.js';
 import { BeatTracker } from './rhythm.js';
-import { createVisualizer } from './visualizers/tidal-orrery.js';
+import { STEMS } from './garden/layout.ts';
+import { createSimulation } from './garden/simulation.ts';
+import { loadKernel as fetchKernel } from './kernel.ts';
+import { createVisualizer } from './visualizers/resonant-garden.ts';
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
@@ -12,13 +15,16 @@ const events = new AbortController();
 const listen = (target, type, callback) => target.addEventListener(type, callback, { signal: events.signal });
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 $('motion').checked = motionPreference.matches;
-let kernel, renderer, orbit, visualizer, fatalError;
+let kernel, simulation, renderer, orbit, visualizer, fatalError;
 let disposed = false;
 let contextLost = false;
 let smoothed = silence();
 const features = silence();
 const rhythm = new BeatTracker();
-let values = { aperture: 0.12, coreScale: 0.72, radiance: 0.15 };
+// Designed: how quickly a stem settles. A2 turns this into the Resilience control.
+const DAMPING_RATIO = 0.25;
+// `bends` is replaced by the simulation's own array once the kernel has loaded.
+const values = { bends: new Float32Array(STEMS.length), daylight: 0 };
 let lastFrame = performance.now();
 let motionTime = 0;
 let frameCount = 0, fpsStart = lastFrame, lastReadout = 0, fps = 0, frameId;
@@ -28,7 +34,7 @@ scene.background = new THREE.Color('#090f10');
 scene.fog = new THREE.Fog('#090f10', 12, 28);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
 
-function clearHistory() { smoothed = silence(); rhythm.reset(); Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
+function clearHistory() { smoothed = silence(); rhythm.reset(); simulation?.reset(); values.daylight = 0; Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
 const transport = new AudioTransport({
   fixtureUrl: `${import.meta.env.BASE_URL}audio/fixture-tone.wav`,
   onChange: renderTransport,
@@ -98,7 +104,7 @@ try {
   orbit.minPolarAngle = 0.35;
   orbit.maxPolarAngle = Math.PI / 2 - 0.02;
   orbit.addEventListener('start', () => { $('drift').checked = false; });
-  visualizer = createVisualizer({ scene, THREE, features, options: {} });
+  visualizer = createVisualizer({ scene, THREE, features, options: { stems: STEMS } });
   centerCamera();
 } catch {
   fatalError = 'WebGL2 is unavailable. Try a browser with hardware acceleration, then reload.';
@@ -197,15 +203,11 @@ listen(document, 'visibilitychange', () => { lastFrame = performance.now(); clea
 
 async function loadKernel() {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}wasm/visualizer_kernel.wasm`);
-    if (!response.ok) throw Error(`HTTP ${response.status}`);
-    // ArrayBuffer also works on simple static hosts with an incorrect Wasm MIME type.
-    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+    const loaded = await fetchKernel(`${import.meta.env.BASE_URL}wasm/visualizer_kernel.wasm`);
     if (disposed) return;
-    for (const name of ['smooth', 'aperture', 'core_scale', 'radiance']) {
-      if (typeof instance.exports[name] !== 'function') throw Error(`Missing kernel export: ${name}`);
-    }
-    kernel = instance.exports;
+    kernel = loaded;
+    simulation = createSimulation(kernel, STEMS);
+    values.bends = simulation.bends;
   } catch (error) {
     fatalError = `Rust/Wasm could not load (${error.message}). Run pnpm run build, serve over HTTP, and reload.`;
   }
@@ -227,7 +229,9 @@ function animate(now) {
     for (const name of ['rms', 'bass', 'mid', 'high']) smoothed[name] = kernel.smooth(smoothed[name], features[name], delta, tau);
     // The module receives only smoothed normalized features and bounded visual values.
     Object.assign(features, smoothed);
-    values = { aperture: kernel.aperture(features.rms), coreScale: kernel.core_scale(features.bass), radiance: kernel.radiance(features.high) };
+    // The springs are themselves the smoothing for motion, so they read the raw features.
+    simulation.step(raw, delta, DAMPING_RATIO);
+    values.daylight = smoothed.rms;
   }
   visualizer?.update({ values, time, motionTime, delta, reducedMotion: $('motion').checked });
   if ($('drift').checked && !$('motion').checked) {
@@ -269,7 +273,7 @@ if (new URLSearchParams(location.search).has('test')) {
   window.orreryTest = () => ({
     ready: Boolean(kernel && renderer), state: transport.state, playing: transport.playing,
     time: transport.audio.currentTime, motionTime, duration: transport.duration, gain: transport.gain,
-    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { ...values },
+    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight },
     reducedMotion: $('motion').checked, camera: camera.position.toArray(),
     drawCalls: renderer?.info.render.calls, geometries: renderer?.info.memory.geometries, fps,
     contextState: transport.context?.state, graphGain: transport.volume?.gain.value,

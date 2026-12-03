@@ -6,6 +6,18 @@ Budget: one studio, 240 minutes. Branch: `feat/a1-kernel-and-stem`. Entry: [phas
 
 In class the individual check is done without generation tools: be able to write a bounded mapping and its silence test by hand, and to trace one feature value from JavaScript through Rust to a mesh property.
 
+## Status
+
+Built on 2026-12-03 on branch `feat/a1-kernel-and-stem`, by the AI assistant at the student's request. Results and measurements are in [A1 evidence](../evidence/a1.md).
+
+Differences from the steps below:
+
+- Step 1 and the by-eye part of step 11 were not done: nobody listened or watched. The prediction was checked by measuring the bend in headless Chromium instead.
+- Step 7: the simulation returns only the bends. Daylight is the host's smoothed `rms`, so no `glow` value exists yet.
+- Step 8: the host's reference visualizer and its test were deleted, not kept alongside.
+- A stem's position is bounded to −2..2, not −1..1, so it can overshoot its target.
+- Not planned but needed: the "See how it works" page and the page titles were rewritten for the garden.
+
 ## Steps
 
 Tests come first in every step that changes behaviour: write the failing test, see it fail, then implement.

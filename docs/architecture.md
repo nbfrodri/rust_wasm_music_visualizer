@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **host imported, our modules planned** (2026-12-03). The files marked "Course host" below exist and run with the host's reference visualizer (`src/visualizers/tidal-orrery.js`) and reference kernel. The files marked **Student** do not exist yet; they replace the reference ones in phases A1–A2. Correct this page against the code as each phase lands.
+Status: **A1 built** (2026-12-03). Every file below exists. The garden is one bass reed so far; the three species, the controls and instancing arrive in A2. The host's reference visualizer and kernel have been replaced.
 
 The design follows the course's X1 vertical slice ("Tidal Orrery"), which supplies the host. See [ADR 0001](adr/0001-course-x1-host.md) and [references](references.md#course-material).
 
@@ -13,13 +13,13 @@ flowchart TD
 	gain --> analyser[AnalyserNode<br/>2048-sample FFT]
 	analyser --> speakers[Speakers]
 	analyser --> features[features.js<br/>rms, bass, mid, high in 0..1]
-	features --> sim[simulation.ts<br/>per-stem position and velocity]
+	features -- raw --> sim[simulation.ts<br/>per-stem position and velocity]
+	features -- smoothed rms --> values
 	sim <--> kernel[Rust/Wasm kernel<br/>bend_target, spring step, smooth]
-	sim --> values[Bounded values<br/>bend per stem, glow, daylight]
+	sim --> values[Bounded values<br/>bend per stem, daylight]
 	values --> visualizer[createVisualizer<br/>Resonant Garden]
 	visualizer --> gpu[Three.js / WebGL2<br/>depth-tested scene]
 	controls[HTML controls and keyboard] --> media
-	controls --> sim
 ```
 
 One audio graph, one clock and one frame loop, all owned by the host. The visualizer never touches audio, the DOM or the kernel; the kernel never touches the browser.
@@ -30,12 +30,12 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 | --- | --- | --- | --- |
 | Audio transport | `src/audio.js` | Course host | One media element and audio graph, play/pause/seek/loop/gain, disposal |
 | Feature extraction | `src/features.js` | Course host | Normalized `rms`, `bass`, `mid`, `high`; silence gate |
-| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited for our controls and kernel wiring | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
+| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, reset wiring, diagnostics and page text | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
 | Kernel | `rust/src/lib.rs` | **Student** | Spring step, bend curve, smoothing; native tests |
 | Kernel loader | `src/kernel.ts` | **Student** | Fetch and instantiate the Wasm file, typed exports, failure reporting |
 | Simulation | `src/garden/simulation.ts` | **Student** | Per-stem position and velocity, calls the kernel each frame, produces `values`, `reset()` |
 | Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`; `update`/`resize`/`dispose`. No kernel or audio access |
-| Layout | `src/garden/layout.ts` | **Student** | Seeded, deterministic stem positions and per-stem parameters |
+| Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, and how fast each swings. One fixed reed in A1; seeded in A2 |
 
 ## Contracts
 
@@ -59,11 +59,11 @@ Scalar `f32` in, scalar `f32` out, through plain C ABI exports. The kernel keeps
 | Export | Inputs | Output and bound |
 | --- | --- | --- |
 | `bend_target(energy)` | Feature in 0..1 | Nonlinear curve, 0..1 |
-| `spring_position(position, velocity, target, delta_seconds, frequency_hz, damping_ratio)` | Previous state and target | New position, −1..1 |
-| `spring_velocity(position, velocity, target, delta_seconds, frequency_hz, damping_ratio)` | Same arguments | New velocity, bounded |
+| `spring_position(position, velocity, target, delta_seconds, frequency_hz, damping_ratio)` | Previous state and target | New position, −2..2: a target is 0..1 and the spring may overshoot it |
+| `spring_velocity(position, velocity, target, delta_seconds, frequency_hz, damping_ratio)` | Same arguments | New velocity, −128..128 bend units per second |
 | `smooth(previous, input, delta_seconds, tau_seconds)` | Previous value and input | Exponential smoothing, 0..1 |
 
-Every export treats NaN and infinities as silence, clamps `delta_seconds` to 0..0.1 and clamps its parameters to a documented range. Exact ranges are fixed when the kernel is written and recorded here.
+Every export treats NaN and infinities as silence or a default, and clamps `delta_seconds` to 0..0.1. The spring clamps `frequency_hz` to 0.2..8 (default 1) and `damping_ratio` to 0.05..0.95 (default 0.25), so it is always under-damped. A step of zero seconds returns the state unchanged. The constants are at the top of `rust/src/lib.rs`.
 
 ### Visualizer lifecycle
 
@@ -71,7 +71,7 @@ The host's contract, unchanged:
 
 ```ts
 createVisualizer({ scene, THREE, features, options }): {
-	update({ values, time, delta, reducedMotion }): void;
+	update({ values, time, delta, reducedMotion }): void; // values: { bends, daylight }
 	resize({ width, height, pixelRatio }): void;
 	dispose(): void; // idempotent
 }
@@ -96,7 +96,9 @@ The module adds and removes only its own root group. It does not change the scen
 
 The first three are inherited from the host and must be re-verified after our edits.
 
-Springs are fed the raw features, because the spring is itself the smoothing. `smooth` is used only for `rms` to daylight. This differs from the host, which smooths every feature first; confirm the choice in A1.
+Springs are fed the raw features, because the spring is itself the smoothing. The host still smooths every feature with `smooth` for the meters, and the smoothed `rms` becomes daylight. Pausing stops the sound, not the stems: features go to zero and the springs decay on their own.
+
+A stem leans by `bend × 0.7` radians (`MAX_BEND_RADIANS`, Designed), so the largest bend the kernel can return keeps it above the ground.
 
 ## Decisions
 

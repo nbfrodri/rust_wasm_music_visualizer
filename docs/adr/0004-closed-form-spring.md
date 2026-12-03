@@ -1,6 +1,6 @@
 # ADR 0004: Closed-form spring instead of Euler steps
 
-Status: proposed (2026-12-01).
+Status: accepted (2026-12-03), implemented in `rust/src/lib.rs`.
 
 ## Context
 
@@ -24,4 +24,6 @@ Velocity is the derivative of the same expression. `ζ` is clamped below 1 so on
 
 - Frame-rate invariance is exact while the target is constant across a step. When the target changes every frame the result still depends slightly on when it was sampled; state that honestly.
 - Two exports compute overlapping math, one returning position and one velocity, because a scalar C ABI returns one value ([ADR 0002](0002-scalar-c-abi-kernel.md)).
-- Tests to write first: silence converges to rest, zero state stays zero, 30 Hz and 144 Hz agree, hostile inputs stay finite and bounded.
+- Tests written first and now passing: silence converges to rest, zero state stays zero, 30 Hz and 144 Hz agree within 1e-4, hostile inputs stay finite and bounded.
+- Observed in the browser: the sway's half period matched the formula within about 15 ms ([A1 evidence](../evidence/a1.md)).
+- The formula was derived for this project and has not been compared against a published source yet; do that before the defence.

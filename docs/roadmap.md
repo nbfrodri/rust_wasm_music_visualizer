@@ -1,13 +1,13 @@
 # General plan
 
-Three studios of four hours, one product that accumulates, preceded by a short setup. Each phase has its own detailed plan with ordered steps, time boxes, tests and an exit gate taken from [CHALLENGE.md](CHALLENGE.md). Phase 0 was completed on 2026-12-03; the rest is not started.
+Three studios of four hours, one product that accumulates, preceded by a short setup. Each phase has its own detailed plan with ordered steps, time boxes, tests and an exit gate taken from [CHALLENGE.md](CHALLENGE.md). Phase 0 and A1 were completed on 2026-12-03; A2 and A3 are not started.
 
 ## Phases
 
 | Phase | Outcome | Budget | Detailed plan | Tag |
 | --- | --- | --- | --- | --- |
 | 0. Setup (done) | Course host running and tested here, with TypeScript, CI and credits | ~90 min, before the first studio | [phase-0-setup.md](plans/phase-0-setup.md) | — |
-| A1. Signal to form | Our Rust kernel bends one stem; silence-safe; one prediction checked | 240 min | [phase-a1-signal-to-form.md](plans/phase-a1-signal-to-form.md) | `a1` |
+| A1. Signal to form (done) | Our Rust kernel bends one stem; silence-safe; one prediction checked | 240 min | [phase-a1-signal-to-form.md](plans/phase-a1-signal-to-form.md) | `a1` |
 | A2. Playable composition | Full instanced garden, two controls, deterministic transport, reduced motion | 240 min | [phase-a2-playable-composition.md](plans/phase-a2-playable-composition.md) | `a2` |
 | A3. Exhibition release | Hardened, evidenced, credited, declared and defended | 240 min | [phase-a3-exhibition-release.md](plans/phase-a3-exhibition-release.md) | `v1.0.0` |
 

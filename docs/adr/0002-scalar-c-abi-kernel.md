@@ -1,6 +1,6 @@
 # ADR 0002: Scalar C ABI kernel instead of wasm-bindgen
 
-Status: proposed (2026-12-01).
+Status: accepted for A1 (2026-12-03); revisit with measurements in A2.
 
 ## Context
 
