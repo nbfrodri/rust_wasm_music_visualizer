@@ -1,6 +1,6 @@
 # Project instructions
 
-Resonant Garden: a student project for the UDIT "Make Sound Visible" challenge. Local audio drives a 3D garden through Web Audio → Rust/Wasm → Three.js. A1 is done: one bass reed driven by our kernel on the course host. A2 builds the full garden and its controls.
+Resonant Garden: a student project for the UDIT "Make Sound Visible" challenge. Local audio drives a 3D garden through Web Audio → Rust/Wasm → Three.js. A1 and A2 are done: a seeded garden of three instanced species driven by our kernel on the course host, with Resilience and Wind direction controls. A3 hardens, measures and documents it for release.
 
 This is assessed individual work. The student must be able to explain every line submitted, and AI assistance is declared in `AI-USE.md`. Keep that file truthful: record what was actually generated, run and checked, and never fill in the student's verification or authorship answers for them.
 
@@ -16,7 +16,7 @@ Verified on 2026-12-03 (Node 26.12, pnpm 12.15, rustc 1.100.1). Source: `package
 | `pnpm run test:rust`, `test:unit`, `test:browser`, `test:e2e` | One suite at a time; `test:browser` is the Node Wasm ABI check, `test:e2e` is the real browser |
 | `pnpm run build` | Production build into `dist/` |
 
-The browser suite takes about a minute and a half; run the narrower suites while iterating. Playwright needs `pnpm exec playwright install chromium` once.
+The browser suite takes about three minutes (headless Chromium renders in software); run the narrower suites while iterating. Playwright needs `pnpm exec playwright install chromium` once.
 
 ## Documentation
 - [Challenge brief](<docs/CHALLENGE.md>): requirements and rubric. Canonical; do not edit.

@@ -11,9 +11,9 @@
 <li><strong>Web Audio measures the sound.</strong> The element feeds a gain node, then an analyser, then your speakers. Gain affects what you hear and what the garden sees. Mute sets gain to zero.</li>
 <li><strong>JavaScript normalizes four features.</strong> RMS measures overall waveform energy. Low sums frequency-bin power from 35–250 Hz, mid from 250–2000 Hz, and high from 2–10 kHz. Each becomes a number between zero and one. The readings are relative, not calibrated decibels, and bass energy is not a beat.</li>
 <li><strong>Rust moves a spring.</strong> Each stem is a damped spring. JavaScript keeps the stem's position and velocity and passes them to Rust with the new target and the elapsed seconds; Rust returns the next position and velocity. Rust owns no browser resources and remembers nothing between calls.</li>
-<li><strong>Three.js renders the result.</strong> The stem leans by its position, and the overall level brightens the key light and the stem's tip. A perspective camera, lit materials, depth testing and shadows make the space readable.</li>
+<li><strong>Three.js renders the result.</strong> Each stem leans by its position, toward the direction set by Wind direction. The overall level brightens the key light and the high band lights the tips of the stalks. A perspective camera, lit materials, depth testing and shadows make the space readable.</li>
 </ol>
-<p>So far one stem is drawn, a reed that listens to the bass. Mids and highs are measured and shown in the meters but do not move anything yet.</p>
+<p>The garden has 160 stems in three species. Tall reeds at the back listen to the bass and sway slowly (about 0.8 times a second); grasses in the middle listen to the mids (1.6); short stalks in front listen to the highs (3) and carry glowing tips. Every stem is planted from a fixed seed, so the garden is the same each time. Each species is drawn as one instanced mesh, which keeps the whole garden to a handful of draw calls. Resilience sets the damping of every spring: low values ring for longer, high values settle at once.</p>
 <h2>Every Rust function</h2>
 <table><thead><tr><th>Function</th><th>Plain explanation</th></tr></thead><tbody>
 <tr><td><code>unit(value)</code></td><td>Internal guard: keep a number in 0–1. Invalid numbers become zero.</td></tr>
@@ -31,7 +31,7 @@
 <tr><td><code>rust/src/lib.rs</code></td><td>The bend curve and the spring; no state.</td></tr>
 <tr><td><code>src/kernel.ts</code></td><td>Loading the compiled kernel and checking its exports.</td></tr>
 <tr><td><code>src/garden/simulation.ts</code></td><td>Position and velocity of every stem; reset.</td></tr>
-<tr><td><code>src/garden/layout.ts</code></td><td>Which stems exist and where.</td></tr>
+<tr><td><code>src/garden/layout.ts</code></td><td>Which stems exist, where, how tall and how fast each sways, from a seed.</td></tr>
 <tr><td><code>src/visualizers/resonant-garden.ts</code></td><td>The 3D scene: it draws the values it is given and disposes what it created.</td></tr>
 </tbody></table>
 <p>The visualizer follows the host's module contract: <code>createVisualizer({ scene, THREE, features, options })</code> returns <code>update</code>, <code>resize</code> and <code>dispose</code>, adds only its own group to the shared scene, and never starts a second animation loop or audio graph.</p>

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **A1 built** (2026-12-03). Every file below exists. The garden is one bass reed so far; the three species, the controls and instancing arrive in A2. The host's reference visualizer and kernel have been replaced.
+Status: **A2 built** (2026-12-03). Every file below exists. The garden is 160 instanced stems in three species with two controls. The host's reference visualizer and kernel have been replaced.
 
 The design follows the course's X1 vertical slice ("Tidal Orrery"), which supplies the host. See [ADR 0001](adr/0001-course-x1-host.md) and [references](references.md#course-material).
 
@@ -14,12 +14,16 @@ flowchart TD
 	analyser --> speakers[Speakers]
 	analyser --> features[features.js<br/>rms, bass, mid, high in 0..1]
 	features -- raw --> sim[simulation.ts<br/>per-stem position and velocity]
-	features -- smoothed rms --> values
+	features -- smoothed rms and high --> values
+	layout[layout.ts<br/>seeded stems] --> sim
+	layout --> visualizer
 	sim <--> kernel[Rust/Wasm kernel<br/>bend_target, spring step, smooth]
-	sim --> values[Bounded values<br/>bend per stem, daylight]
+	sim --> values[Bounded values<br/>bend per stem, daylight, glow, wind]
 	values --> visualizer[createVisualizer<br/>Resonant Garden]
 	visualizer --> gpu[Three.js / WebGL2<br/>depth-tested scene]
 	controls[HTML controls and keyboard] --> media
+	controls -- resilience --> sim
+	controls -- wind direction --> values
 ```
 
 One audio graph, one clock and one frame loop, all owned by the host. The visualizer never touches audio, the DOM or the kernel; the kernel never touches the browser.
@@ -30,12 +34,12 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 | --- | --- | --- | --- |
 | Audio transport | `src/audio.js` | Course host | One media element and audio graph, play/pause/seek/loop/gain, disposal |
 | Feature extraction | `src/features.js` | Course host | Normalized `rms`, `bass`, `mid`, `high`; silence gate |
-| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, reset wiring, diagnostics and page text | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
+| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, the Resilience and Wind direction controls, reset wiring, diagnostics and page text | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
 | Kernel | `rust/src/lib.rs` | **Student** | Spring step, bend curve, smoothing; native tests |
 | Kernel loader | `src/kernel.ts` | **Student** | Fetch and instantiate the Wasm file, typed exports, failure reporting |
 | Simulation | `src/garden/simulation.ts` | **Student** | Per-stem position and velocity, calls the kernel each frame, produces `values`, `reset()` |
-| Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`; `update`/`resize`/`dispose`. No kernel or audio access |
-| Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, and how fast each swings. One fixed reed in A1; seeded in A2 |
+| Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`: one instanced mesh per species and one for the tips; `update`/`resize`/`dispose`. No kernel or audio access |
+| Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, how tall and how fast each swings, from a seed. Species frequencies, depth bands and counts |
 
 ## Contracts
 
@@ -71,7 +75,7 @@ The host's contract, unchanged:
 
 ```ts
 createVisualizer({ scene, THREE, features, options }): {
-	update({ values, time, delta, reducedMotion }): void; // values: { bends, daylight }
+	update({ values, time, delta, reducedMotion }): void; // values: { bends, daylight, glow, windRadians }
 	resize({ width, height, pixelRatio }): void;
 	dispose(): void; // idempotent
 }
@@ -99,6 +103,25 @@ The first three are inherited from the host and must be re-verified after our ed
 Springs are fed the raw features, because the spring is itself the smoothing. The host still smooths every feature with `smooth` for the meters, and the smoothed `rms` becomes daylight. Pausing stops the sound, not the stems: features go to zero and the springs decay on their own.
 
 A stem leans by `bend × 0.7` radians (`MAX_BEND_RADIANS`, Designed), so the largest bend the kernel can return keeps it above the ground.
+
+## Garden
+
+`createLayout(seed, counts)` plants the stems with a small seeded generator, so the same seed gives the same garden on every load; the page uses seed 2026. Stems come grouped by species, which lets each species be one contiguous range of the bend array and one `InstancedMesh`.
+
+| Species | Band | Sway | Depth band (camera looks from +z) | Stems |
+| --- | --- | --- | --- | ---: |
+| Reeds | `bass` | 0.8 Hz ±10% | Back | 40 |
+| Grasses | `mid` | 1.6 Hz ±10% | Middle | 60 |
+| Stalks, with glowing tips | `high` | 3 Hz ±10% | Front | 60 |
+
+All Designed. Each frame the visualizer writes one matrix per stem from its planted position, its bend and the wind direction, and one per tip at the end of its stalk; it reuses the same scratch objects, so `update` allocates nothing. Instanced meshes are not frustum-culled because their instances move.
+
+| Control | Reaches | Effect |
+| --- | --- | --- |
+| Resilience | `simulation.step(..., dampingRatio)` | Damping ratio of every spring, 0.15–0.90 |
+| Wind direction | `values.windRadians` | Direction in the ground plane that stems lean toward; changes the picture, not the simulation |
+
+Under reduced motion the visualizer draws every bend as zero; daylight and glow still change, smoothed by the host with a time constant of at least 0.6 s. Measurements are in [A2 evidence](evidence/a2.md).
 
 ## Decisions
 

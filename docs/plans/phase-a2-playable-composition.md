@@ -4,6 +4,17 @@ Part of the [general plan](../roadmap.md). Goal: the full garden, three species 
 
 Budget: one studio, 240 minutes. Branch: `feat/a2-garden`. Entry: [A1](phase-a1-signal-to-form.md) exit gate met and tagged.
 
+## Status
+
+Built on 2026-12-03 on branch `feat/a2-garden`, by the AI assistant at the student's request. Results and measurements are in [A2 evidence](../evidence/a2.md).
+
+Differences from the steps below:
+
+- Steps 3, 5 and 8: nothing was checked by hand or in the performance panel. Depth was checked with two screenshots from opposite sides, not a full orbit; allocation was checked by reading `update`, not by profiling.
+- Step 9: the 0.6 s smoothing under reduced motion was already the host's behaviour and was kept, not rebuilt.
+- Step 2: the layout also returns a per-stem tint, and the bed and stems were made smaller than first drawn so the garden fits the host's camera.
+- The risk about the audio-driven camera was not assessed: it stays on by default, as in the host.
+
 ## Steps
 
 | # | Min | Step | Detail | Done when |
@@ -25,12 +36,14 @@ Commits: `feat(garden): add seeded layout`, `feat(garden): render instanced spec
 
 ## Exit gate (brief's A2 evidence)
 
-- [ ] Original 3D composition: steps 3–5.
-- [ ] Two meaningful controls: steps 6–7.
-- [ ] Deterministic pause, seek, reset: step 8.
-- [ ] Responsive layout: step 10.
-- [ ] Reduced-motion behaviour: step 9.
-- [ ] Short stack decision comparing two approaches: step 11.
+- [x] Original 3D composition: steps 3–5.
+- [x] Two meaningful controls: steps 6–7.
+- [x] Deterministic pause, seek, reset: step 8.
+- [x] Responsive layout: step 10.
+- [x] Reduced-motion behaviour: step 9.
+- [x] Short stack decision comparing two approaches: step 11.
+
+Ticked on automated evidence only; see "Not verified" in the A2 evidence.
 
 ## If time runs short
 
