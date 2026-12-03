@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AudioTransport } from './audio.js';
 import { clamp, formatTime, silence } from './features.js';
 import { BeatTracker } from './rhythm.js';
-import { STEMS } from './garden/layout.ts';
+import { createLayout } from './garden/layout.ts';
 import { createSimulation } from './garden/simulation.ts';
 import { loadKernel as fetchKernel } from './kernel.ts';
 import { createVisualizer } from './visualizers/resonant-garden.ts';
@@ -21,10 +21,12 @@ let contextLost = false;
 let smoothed = silence();
 const features = silence();
 const rhythm = new BeatTracker();
-// Designed: how quickly a stem settles. A2 turns this into the Resilience control.
-const DAMPING_RATIO = 0.25;
+// Designed: the seed fixes where every stem stands, so the garden is the same on each load.
+const STEMS = createLayout(2026);
+const DEFAULT_RESILIENCE = '0.25';
+const DEFAULT_WIND = '0';
 // `bends` is replaced by the simulation's own array once the kernel has loaded.
-const values = { bends: new Float32Array(STEMS.length), daylight: 0 };
+const values = { bends: new Float32Array(STEMS.length), daylight: 0, glow: 0, windRadians: 0 };
 let lastFrame = performance.now();
 let motionTime = 0;
 let frameCount = 0, fpsStart = lastFrame, lastReadout = 0, fps = 0, frameId;
@@ -34,7 +36,7 @@ scene.background = new THREE.Color('#090f10');
 scene.fog = new THREE.Fog('#090f10', 12, 28);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
 
-function clearHistory() { smoothed = silence(); rhythm.reset(); simulation?.reset(); values.daylight = 0; Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
+function clearHistory() { smoothed = silence(); rhythm.reset(); simulation?.reset(); values.daylight = 0; values.glow = 0; Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
 const transport = new AudioTransport({
   fixtureUrl: `${import.meta.env.BASE_URL}audio/fixture-tone.wav`,
   onChange: renderTransport,
@@ -138,6 +140,19 @@ listen($('gain'), 'input', () => transport.setGain(Number($('gain').value)));
 listen($('loop'), 'change', () => transport.setLoop($('loop').checked));
 listen($('mute'), 'click', () => transport.setMuted(!transport.muted));
 listen($('smoothing'), 'input', () => { $('smoothing-output').textContent = `${Number($('smoothing').value).toFixed(2)} s`; });
+function resilienceChanged() {
+  const value = Number($('resilience').value);
+  $('resilience-output').textContent = value.toFixed(2);
+  $('resilience').setAttribute('aria-valuetext', `${value.toFixed(2)}, ${value < 0.35 ? 'lingers' : value < 0.65 ? 'settles steadily' : 'settles at once'}`);
+}
+function windChanged() {
+  const degrees = Number($('wind').value);
+  values.windRadians = degrees * Math.PI / 180;
+  $('wind-output').textContent = `${degrees}°`;
+  $('wind').setAttribute('aria-valuetext', `${degrees} degrees`);
+}
+listen($('resilience'), 'input', resilienceChanged);
+listen($('wind'), 'input', windChanged);
 listen($('view-reset'), 'click', centerCamera);
 listen($('angle'), 'input', () => {
   cameraAngle = Number($('angle').value) * Math.PI / 180;
@@ -156,6 +171,10 @@ function reset() {
   transport.reset();
   $('smoothing').value = '0.22';
   $('smoothing-output').textContent = '0.22 s';
+  $('resilience').value = DEFAULT_RESILIENCE;
+  $('wind').value = DEFAULT_WIND;
+  resilienceChanged();
+  windChanged();
   $('motion').checked = motionPreference.matches;
   $('drift').checked = true;
   clearHistory();
@@ -230,8 +249,9 @@ function animate(now) {
     // The module receives only smoothed normalized features and bounded visual values.
     Object.assign(features, smoothed);
     // The springs are themselves the smoothing for motion, so they read the raw features.
-    simulation.step(raw, delta, DAMPING_RATIO);
+    simulation.step(raw, delta, Number($('resilience').value));
     values.daylight = smoothed.rms;
+    values.glow = smoothed.high;
   }
   visualizer?.update({ values, time, motionTime, delta, reducedMotion: $('motion').checked });
   if ($('drift').checked && !$('motion').checked) {
@@ -273,13 +293,16 @@ if (new URLSearchParams(location.search).has('test')) {
   window.orreryTest = () => ({
     ready: Boolean(kernel && renderer), state: transport.state, playing: transport.playing,
     time: transport.audio.currentTime, motionTime, duration: transport.duration, gain: transport.gain,
-    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight },
+    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight, glow: values.glow, windRadians: values.windRadians },
+    resilience: Number($('resilience').value), stems: STEMS.map((stem) => stem.band),
     reducedMotion: $('motion').checked, camera: camera.position.toArray(),
     drawCalls: renderer?.info.render.calls, geometries: renderer?.info.memory.geometries, fps,
     contextState: transport.context?.state, graphGain: transport.volume?.gain.value,
   });
 }
 resize();
+resilienceChanged();
+windChanged();
 motionChanged();
 renderTransport();
 void loadKernel();

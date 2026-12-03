@@ -49,6 +49,21 @@ test('reset clears position and velocity, like a fresh simulation', () => {
 	assert.deepEqual([...simulation.bends], [0, 0]);
 });
 
+test('lower resilience leaves a stem swinging longer after the sound stops', () => {
+	// Remaining swing one second into silence, for a loose and a tight setting.
+	const remaining = (dampingRatio: number) => {
+		const simulation = createSimulation(kernel, stems);
+		for (let i = 0; i < 60; i++) simulation.step(bassOnly, frame, dampingRatio);
+		let largest = 0;
+		for (let i = 0; i < 120; i++) {
+			simulation.step(silence, frame, dampingRatio);
+			if (i >= 60) largest = Math.max(largest, Math.abs(simulation.bends[0]!));
+		}
+		return largest;
+	};
+	assert.ok(remaining(0.15) > 3 * remaining(0.9), `${remaining(0.15)} vs ${remaining(0.9)}`);
+});
+
 test('the same sequence of frames gives the same bends', () => {
 	const run = () => {
 		const simulation = createSimulation(kernel, stems);
