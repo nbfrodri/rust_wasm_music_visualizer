@@ -27,7 +27,8 @@ It is not an equalizer: no stem shows a level. Stems show *displacement with mem
 
 - One ground disc, one key light casting shadows, soft ambient fill.
 - Species are planted in three depth bands with seeded jitter, so front stems overlap and occlude back ones from the default camera.
-- Each stem pivots at its base as a rigid rotation; curved bending in the vertex shader is a stretch goal.
+- Reeds are cattails with a brown head and long leaves; grasses are tufts of arching leaves; stalks are thin, arch over and carry a glowing bud.
+- Each plant leans from its base as a whole; its curves are modelled, not simulated. Flexing along the stem in the vertex shader is a stretch goal.
 
 ## Feature → property → perception
 

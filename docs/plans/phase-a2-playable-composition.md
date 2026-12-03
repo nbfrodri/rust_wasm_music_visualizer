@@ -14,6 +14,9 @@ Differences from the steps below:
 - Step 9: the 0.6 s smoothing under reduced motion was already the host's behaviour and was kept, not rebuilt.
 - Step 2: the layout also returns a per-stem tint, and the bed and stems were made smaller than first drawn so the garden fits the host's camera.
 - The risk about the audio-driven camera was not assessed: it stays on by default, as in the host.
+- Not planned: after the student saw the first version and called the stems ugly, the cylinders were replaced by modelled plants in `src/visualizers/plants.ts`.
+- Not planned: without a GPU the modelled garden ran at about 5 frames a second, so the visualizer now draws less when frames stay slow (no shadows, then fewer plants).
+- Not planned: one host browser test assumed its steps finish before the 14 s test file ends. Without a GPU the garden renders slowly enough to break that, so the test now presses Play again if the track has ended; its checks are unchanged.
 
 ## Steps
 

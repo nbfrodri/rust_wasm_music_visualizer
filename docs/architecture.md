@@ -39,7 +39,8 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 | Kernel loader | `src/kernel.ts` | **Student** | Fetch and instantiate the Wasm file, typed exports, failure reporting |
 | Simulation | `src/garden/simulation.ts` | **Student** | Per-stem position and velocity, calls the kernel each frame, produces `values`, `reset()` |
 | Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`: one instanced mesh per species and one for the tips; `update`/`resize`/`dispose`. No kernel or audio access |
-| Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, how tall and how fast each swings, from a seed. Species frequencies, depth bands and counts |
+| Plant shapes | `src/visualizers/plants.ts` | **Student** | One geometry per species and one for the bud, each one unit tall, built by sweeping a profile along a curve; colours on the vertices |
+| Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, how tall, facing which way and how fast each swings, from a seed. Species frequencies, depth bands and counts |
 
 ## Contracts
 
@@ -97,6 +98,7 @@ The module adds and removes only its own root group. It does not change the scen
 | WebGL2 unavailable or context lost | Audio pauses, status message shown, controls stay usable; restoring the context re-enables Play |
 | Invalid or undecodable file | Current track is kept, a readable message is shown |
 | Non-finite numbers at the kernel boundary | Clamped to silence inside Rust |
+| No usable GPU, or frames that stay slow | The garden drops its shadows, then draws half and a quarter of its plants; sound, controls and motion keep working |
 
 The first three are inherited from the host and must be re-verified after our edits.
 
@@ -110,11 +112,15 @@ A stem leans by `bend × 0.7` radians (`MAX_BEND_RADIANS`, Designed), so the lar
 
 | Species | Band | Sway | Depth band (camera looks from +z) | Stems |
 | --- | --- | --- | --- | ---: |
-| Reeds | `bass` | 0.8 Hz ±10% | Back | 40 |
-| Grasses | `mid` | 1.6 Hz ±10% | Middle | 60 |
-| Stalks, with glowing tips | `high` | 3 Hz ±10% | Front | 60 |
+| Reeds: a cattail with three leaves | `bass` | 0.8 Hz ±10% | Back | 40 |
+| Grasses: a tuft of six leaves | `mid` | 1.6 Hz ±10% | Middle | 60 |
+| Stalks: a thin arching stem with a glowing bud | `high` | 3 Hz ±10% | Front | 60 |
 
-All Designed. Each frame the visualizer writes one matrix per stem from its planted position, its bend and the wind direction, and one per tip at the end of its stalk; it reuses the same scratch objects, so `update` allocates nothing. Instanced meshes are not frustum-culled because their instances move.
+All Designed. Each frame the visualizer writes one matrix per plant: its planted position, its own turn, a lean of the whole plant from its base by its bend toward the wind, and an even scale by its height. A bud is modelled in its stalk's space and takes the same matrix. The lean is rigid: the curves are in the shapes, and a plant does not flex along its length. `update` reuses the same scratch objects, so it allocates nothing. Instanced meshes are not frustum-culled because their instances move.
+
+The visualizer also watches the frame time it is given. When frames stay slower than 20 a second for 1.5 s it draws one step less: without shadows, then half the plants, then a quarter (`QUALITY` in the visualizer, Designed). It never steps back up, and it changes only what is drawn: the simulation still moves every stem. The current step is in the root group's `userData.quality`.
+
+A plant's turn comes from a second seeded stream used only for looks, so changing how plants look never moves a stem or changes its frequency.
 
 | Control | Reaches | Effect |
 | --- | --- | --- |
