@@ -4,6 +4,17 @@ Part of the [general plan](../roadmap.md). Goal: the A2 product hardened and evi
 
 Budget: one studio, 240 minutes. Branch: `chore/a3-release`. Entry: [A2](phase-a2-playable-composition.md) exit gate met and tagged.
 
+## Status
+
+Steps 1 to 9 and 11 were done on 2026-12-03 on branch `chore/a3-release`, by the AI assistant at the student's request. Results are in [A3 evidence](../evidence/a3.md). Steps 10 and 12 are the student's and are open.
+
+Differences from the steps below:
+
+- Step 3 (clean console) and step 7 (accessibility) were done with browser tests instead of by hand, so there is no screenshot of a console. The tests run on every push.
+- Step 4: the ten hot reloads by hand were not done. The browser test checks that the renderer holds the same number of geometries after a lost context and three track replacements.
+- Step 6: no fallback had to be added. The one built in A2 (no shadows, then fewer plants) is what the measurement exercised.
+- The optional GitHub Pages deployment was added, by the owner's decision on 2026-12-03, as a `deploy` job in the CI workflow rather than a second workflow, so that only a commit that passed the checks is published.
+
 ## Steps
 
 | # | Min | Step | Detail | Done when |
@@ -25,12 +36,12 @@ Commits: `test: cover failure path and main interaction`, `fix: …` for anythin
 
 ## Exit gate (brief's A3 evidence)
 
-- [ ] Tests: steps 1–2.
-- [ ] Clean console: step 3.
-- [ ] Resource disposal: step 4.
-- [ ] Failure fallback: step 5.
-- [ ] Evidence screenshots or recordings: step 8.
-- [ ] Asset credits: step 9.
+- [x] Tests: steps 1–2.
+- [x] Clean console: step 3 (by test, not by hand).
+- [x] Resource disposal: step 4 (without the hot-reload check).
+- [x] Failure fallback: step 5.
+- [x] Evidence screenshots or recordings: step 8.
+- [x] Asset credits: step 9.
 - [ ] AI declaration: step 10.
 - [ ] Individual defence: step 12.
 

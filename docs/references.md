@@ -91,7 +91,7 @@ The Three.js `InstancedMesh` and Rust platform-support links were written from m
 
 [tack](https://github.com/nbfrodri/agent-tack) is the project owner's own setup for AI coding assistants, used throughout development. Its role here is described in the [README](../README.md#development-process).
 
-All six sets below are active in the owner's clone since 2026-12-01. Activation is local to a clone. Sets load extra skills into every session, so drop one if it is not earning its place.
+The first six sets below are active in the owner's clone since 2026-12-01; the owner added `security` and `devops` on 2026-12-03, when the deployment workflow was written. Activation is local to a clone. Sets load extra skills into every session, so drop one if it is not earning its place.
 
 | Set | Why | Used most in |
 | --- | --- | --- |
@@ -101,6 +101,8 @@ All six sets below are active in the owner's clone since 2026-12-01. Activation 
 | `accessibility` | Keyboard path, labels, status region, reduced motion (15 rubric points) | A2 |
 | `performance` | Measure before optimizing; weaker-device evidence | A3 |
 | `review` | Optional: an independent code review before each tag | Before `a1`, `a2`, `v1.0.0` |
+| `security` | Review of the GitHub Actions workflow once it could publish | A3 |
+| `devops` | Deployment to GitHub Pages | A3 |
 
 Not needed: `react`, `motion` (aimed at UI animation, not a 3D scene), `design` unless the control panel gets a visual redesign.
 
