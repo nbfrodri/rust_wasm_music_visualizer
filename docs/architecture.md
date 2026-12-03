@@ -141,7 +141,7 @@ Under reduced motion the visualizer draws every bend as zero; daylight and glow 
 
 The page exposes its state to the browser tests through `window.orreryTest()`, only when opened with `?test`.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm run check` and `pnpm test` on every pull request and on every push to `main`. On `main` only, and only after those pass, a second job builds the site for the `/rust_wasm_music_visualizer/` path and publishes `dist/` to GitHub Pages. That job alone can publish; pull requests cannot reach it.
+CI (`.github/workflows/ci.yml`) runs `pnpm run check` and `pnpm test` on every pull request and on every push to `main`. On `main` only, and only after those pass, the same job builds the site for the `/rust_wasm_music_visualizer/` path and uploads `dist/`, and a second job publishes that upload to GitHub Pages. The second job alone can publish; pull requests cannot reach it. They are two jobs because publishing in the same job as the upload failed: the upload was not listed yet when the publishing step looked for it.
 
 ## Decisions
 
