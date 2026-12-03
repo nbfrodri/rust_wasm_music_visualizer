@@ -8,7 +8,7 @@ In class the individual check is done without generation tools: be able to write
 
 ## Status
 
-Built on 2026-12-03 on branch `feat/a1-kernel-and-stem`, by the AI assistant at the student's request. Results and measurements are in [A1 evidence](../evidence/a1.md).
+Built on 2026-12-03 on branch `feat/a1-kernel-and-stem`, by the AI assistant at the student's request. Merged as pull request #1 and tagged `v0.1.0`. Results and measurements are in [A1 evidence](../evidence/a1.md).
 
 Differences from the steps below:
 
@@ -35,7 +35,7 @@ Tests come first in every step that changes behaviour: write the failing test, s
 | 9 | 15 | Wire into the host | In `src/main.js`: import our module instead of the orrery, call `simulation.step` where the orrery values were computed, call `simulation.reset()` inside `clearHistory()`. Feed the springs the raw features (the spring is the smoothing) and keep `smooth` only for `rms` to daylight | Stem bends with the bass on the test tone |
 | 10 | 15 | Silence, seek, reset in the browser | Fixture's silent section, then seek mid-swing, then reset | Stem rests in silence; no inherited sway after seek or reset; console clean |
 | 11 | 10 | Check the prediction | Pause on a loud passage with frequency 0.8 Hz, then 3 Hz; time the visible sway | Observed result and any correction written in `docs/evidence/a1.md`, with a screenshot |
-| 12 | 10 | Close | Update [architecture](../architecture.md) with real file names and kernel ranges, update `AI-USE.md`, commit, open the pull request, tag `a1` after merge | CI green |
+| 12 | 10 | Close | Update [architecture](../architecture.md) with real file names and kernel ranges, update `AI-USE.md`, commit, open the pull request, tag `v0.1.0` after merge | CI green |
 
 Commits, one per verified milestone: `feat(kernel): add bend curve and closed-form spring`, `test(wasm): cover spring exports`, `feat(garden): add simulation state and single-stem visualizer`, `docs: record A1 evidence`.
 

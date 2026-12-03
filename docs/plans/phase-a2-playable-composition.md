@@ -19,7 +19,7 @@ Budget: one studio, 240 minutes. Branch: `feat/a2-garden`. Entry: [A1](phase-a1-
 | 9 | 20 | Reduced motion | When the flag is set, bends are ignored (stems upright), glow and daylight use a time constant of at least 0.6 s. Initial value follows the OS preference (host behaviour, re-verify) | Module test: transforms identical under reduced motion while features change |
 | 10 | 15 | Responsive layout | Check 390 px wide and a laptop width; controls remain reachable and labelled; `resize` keeps the garden framed | Screenshot at both widths |
 | 11 | 10 | Stack decision | Update [ADR 0002](../adr/0002-scalar-c-abi-kernel.md) with what was observed: stem count, kernel calls per frame, measured frame time. Mark it accepted or reopen it | ADR has observed numbers, labelled with the machine used |
-| 12 | 5 | Close | Update architecture and `AI-USE.md`, pull request, tag `a2` | CI green |
+| 12 | 5 | Close | Update architecture and `AI-USE.md`, pull request, tag `v0.2.0` | CI green |
 
 Commits: `feat(garden): add seeded layout`, `feat(garden): render instanced species`, `feat(controls): add resilience and wind direction`, `feat(a11y): honor reduced motion in the garden`, `docs: record A2 evidence and stack decision`.
 
