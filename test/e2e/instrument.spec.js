@@ -64,6 +64,8 @@ test('fresh load, local audio, mapped response, gain, mute, seek, loop and all s
   await page.keyboard.press('m');
   await setRange(page, 'gain', 0.7);
   await setRange(page, 'seek', 7);
+  // Without a GPU the steps above can outlast the 14 s file, and seeking an ended track does not restart it.
+  if (!(await diagnostic(page)).playing) await page.locator('#play').click();
   await expect.poll(async () => (await diagnostic(page)).features.high).toBeGreaterThan(0.1);
   expect((await diagnostic(page)).features.bass).toBeLessThan(0.02);
   await page.locator('#scene').focus();
