@@ -8,6 +8,11 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 indent_style = tab
 
+# Files from the course host keep their two-space style.
+[*.{js,mjs,html,css,py}]
+indent_style = space
+indent_size = 2
+
 [*.rs]
 indent_style = space
 indent_size = 4
