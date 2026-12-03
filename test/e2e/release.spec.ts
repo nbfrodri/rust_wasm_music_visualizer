@@ -141,3 +141,30 @@ test('losing and restoring the graphics context, and replacing the track, leave 
 	await expect.poll(async () => (await diagnostic(page)).values.bends[0]).toBeGreaterThan(0.1);
 	expect((await diagnostic(page)).geometries).toBe(before);
 });
+
+test('the stage is redrawn in the same frame it is resized, so it never shows empty', async ({ page }) => {
+	await ready(page);
+	// Resizing a canvas empties it. Read it back right after the page has handled a resize,
+	// before the browser shows the frame: an emptied canvas reads as all zeros.
+	const colour = await page.locator('#scene').evaluate((canvas: HTMLCanvasElement) => new Promise<number>((resolve) => {
+		let first = true;
+		// Created after the page's own observer, so on each resize it runs after the page's.
+		const observer = new ResizeObserver(() => {
+			if (first) {
+				// Observing reports the current size once; only then change it.
+				first = false;
+				canvas.style.height = `${canvas.clientHeight - 40}px`;
+				return;
+			}
+			observer.disconnect();
+			const gl = canvas.getContext('webgl2')!;
+			const row = new Uint8Array(gl.drawingBufferWidth * 4);
+			gl.readPixels(0, Math.floor(gl.drawingBufferHeight / 3), gl.drawingBufferWidth, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+			let sum = 0;
+			for (let i = 0; i < row.length; i += 4) sum += row[i]! + row[i + 1]! + row[i + 2]!;
+			resolve(sum);
+		});
+		observer.observe(canvas);
+	}));
+	expect(colour).toBeGreaterThan(0);
+});
