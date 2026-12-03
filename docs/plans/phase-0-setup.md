@@ -4,6 +4,25 @@ Part of the [general plan](../roadmap.md). Goal: the course host runs and passes
 
 Budget: about 90 minutes, before the first studio. Branch: `chore/import-x1-host`.
 
+## Status
+
+Done locally on 2026-12-03, branch `chore/import-x1-host`. Not pushed: the professor's confirmation is still pending.
+
+| Step | Result |
+| --- | --- |
+| 1–2 | Starter cloned at `8850af1` and copied to the repository root |
+| 3 | Track, button, credit line, transport method, styles and its browser test removed |
+| 4 | `pnpm import` kept the starter's resolved versions; esbuild's install script approved in `pnpm-workspace.yaml`, otherwise `pnpm install --frozen-lockfile` exits with an error |
+| 5 | Untouched upstream first: 4 Rust, 7 unit, Wasm ABI, 8 Chromium tests passed. After the import: 4 Rust, 7 unit, Wasm ABI, 7 Chromium tests pass (one fewer because the track test was removed) |
+| 6 | Not done by hand: covered by the browser suite only. Open `pnpm run dev` and listen once |
+| 7–8 | Import committed as `d8315a7`; `CREDITS.md` written |
+| 9–10 | TypeScript 7.0.2 with `@types/three` 0.180 and `@types/node`; `node --test` ran a `.ts` test importing `three` |
+| 11 | `pnpm run check` runs rustfmt, clippy, oxlint (warnings denied) and `tsc --noEmit`; the host passes all four |
+| 12 | `.github/workflows/ci.yml` written and validated with actionlint; **not run on GitHub yet** |
+| 13–14 | Commands in README and `AGENTS.md`, docs-map rules added, sets active |
+
+Also changed, not in the original steps: the Pages base path now uses this repository's name, and headless Chromium rendered the host at about 11 frames per second with software WebGL on this machine, so browser-test timings say nothing about real performance.
+
 ## Entry conditions
 
 - Professor has confirmed the host may be copied into a public repository ([ADR 0001](../adr/0001-course-x1-host.md)). If the answer is pending, do the steps locally and do not push the host files.

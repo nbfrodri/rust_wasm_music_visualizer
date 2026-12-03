@@ -22,8 +22,8 @@ The starter's choices are kept unless there is a reason to change them, because 
 | `three` | `^0.180.0` | 0.187.0 | Keep the starter's range for A1; upgrade only if a needed feature requires it |
 | `vite` | `^7.1.7` | 8.4.0 | Keep the starter's range |
 | `@playwright/test` | `^1.65.1` | 1.65.1 | Keep; browser acceptance tests |
-| `typescript` | not used | 7.0.2 | Add as a dev dependency for `tsc --noEmit` ([ADR 0003](adr/0003-typescript-student-modules.md)) |
-| `@types/three` | not used | 0.187.0 | Add, matching the installed `three` minor |
+| `typescript` | not used | 7.0.2 | Added in phase 0 for `tsc --noEmit` ([ADR 0003](adr/0003-typescript-student-modules.md)) |
+| `@types/three` | not used | 0.187.0 | Added at 0.180.0, matching the installed `three`; `@types/node` added for test files |
 | Rust crates | none | — | None. The kernel stays dependency-free ([ADR 0002](adr/0002-scalar-c-abi-kernel.md)) |
 
 ## Research: candidates evaluated
@@ -39,7 +39,7 @@ Researched 2026-12-01 through web search and the npm and crates.io registries. P
 | Spector.js | browser extension | Inspect draw calls and state when checking instancing and depth | A2–A3, no dependency |
 | `@axe-core/playwright` | 4.14.1, MPL-2.0 | Automated DOM and ARIA checks on the controls. It does not judge what the canvas draws or whether motion is reduced | A3 |
 | Playwright `reducedMotion: 'reduce'` | built in | Emulate the OS preference in a browser test; our render loop must still be checked, because CSS emulation cannot stop canvas drawing | A2–A3 |
-| `oxlint` | 1.96.0, MIT | Lint for our TypeScript, same tool as earlier coursework. No formatter over host files, to keep the diff against the starter small | Phase 0 |
+| `oxlint` | 1.96.0, MIT | Lint for `src` and `test`, same tool as earlier coursework; added in phase 0 and the host passes it unchanged. No formatter over host files, to keep the diff against the starter small | Phase 0 |
 | `proptest` | 1.12.0, dev-dependency only | Property tests for kernel bounds: any `f32` in, finite bounded value out. Does not ship in the Wasm file, so [ADR 0002](adr/0002-scalar-c-abi-kernel.md) still holds | Optional, A3 |
 
 ### Reference only, not adopted

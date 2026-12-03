@@ -1,6 +1,6 @@
 # ADR 0003: TypeScript for student-owned modules
 
-Status: accepted (2026-12-01); the mechanics are to be verified in A1.
+Status: accepted (2026-12-01); tooling verified in phase 0 (2026-12-03).
 
 ## Context
 
@@ -17,4 +17,4 @@ Write the modules we own in TypeScript: the kernel loader, the visualizer and th
 ## Consequences
 
 - The host's exports that we consume get a small declaration or JSDoc types, only where we call them.
-- Unit tests for our modules run under `node --test`, which strips types natively. Checked 2026-12-01 on Node 26.12 with a test importing a `.ts` module; still to confirm with a test that imports `three`.
+- Unit tests for our modules run under `node --test`, which strips types natively. Checked on Node 26.12 with a throwaway test importing `three` (2026-12-03). Test files need `@types/node` for the type check.

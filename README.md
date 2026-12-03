@@ -2,7 +2,28 @@
 
 **Resonant Garden**: an audiovisual instrument where local audio bends a bed of plants in a depth-tested 3D scene, through Web Audio → Rust/WebAssembly → Three.js. Built for the UDIT "Make Sound Visible" challenge.
 
-> Planning stage: the repository holds the design and plans only. Run instructions will be added when the code lands in phase 0.
+> Status: phase 0 done. The course host runs here with its reference sculpture ("Tidal Orrery"); the garden itself is built in phases A1–A3. See the [general plan](docs/roadmap.md).
+
+## Run
+
+Requirements: Node.js 22.18 or later (developed on 26), pnpm, and a Rust toolchain with edition 2024 support.
+
+```sh
+rustup target add wasm32-unknown-unknown
+pnpm install
+pnpm run dev
+```
+
+Open the URL Vite prints. The Wasm kernel is built automatically before the dev server starts. Press **Play** for the synthetic test tone or choose a local audio file; files never leave the browser. The page must be served over HTTP, not opened as a file.
+
+## Check and test
+
+```sh
+pnpm exec playwright install chromium   # once
+pnpm run check   # rustfmt, clippy, oxlint, type check
+pnpm test        # Rust, unit, Wasm ABI and Chromium tests
+pnpm run build
+```
 
 ## Documentation
 
@@ -12,7 +33,7 @@
 - [General plan](docs/roadmap.md) and the detailed plan for each phase in [docs/plans](docs/plans/)
 - [Decisions](docs/adr/)
 - [References, libraries and tooling](docs/references.md)
-- [AI-use declaration](AI-USE.md)
+- [AI-use declaration](AI-USE.md) and [credits](CREDITS.md)
 
 ## Development process
 

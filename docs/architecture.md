@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **planned**. The repository contains documentation only; no application code exists yet. This page describes the intended design and must be corrected against the code as each studio lands. File names below are targets, not existing files.
+Status: **host imported, our modules planned** (2026-12-03). The files marked "Course host" below exist and run with the host's reference visualizer (`src/visualizers/tidal-orrery.js`) and reference kernel. The files marked **Student** do not exist yet; they replace the reference ones in phases A1–A2. Correct this page against the code as each phase lands.
 
 The design follows the course's X1 vertical slice ("Tidal Orrery"), which supplies the host. See [ADR 0001](adr/0001-course-x1-host.md) and [references](references.md#course-material).
 
@@ -26,7 +26,7 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 
 ## Ownership
 
-| Part | Planned file | Owner | Responsibility |
+| Part | File | Owner | Responsibility |
 | --- | --- | --- | --- |
 | Audio transport | `src/audio.js` | Course host | One media element and audio graph, play/pause/seek/loop/gain, disposal |
 | Feature extraction | `src/features.js` | Course host | Normalized `rms`, `bass`, `mid`, `high`; silence gate |

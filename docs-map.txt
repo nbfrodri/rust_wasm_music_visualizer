@@ -1,3 +1,4 @@
 # code glob | documentation targets (a change to any listed document covers the rule)
-# Initial architecture coverage; refine by component after reviewing the project.
-# No source paths detected yet. Add real rules when implementation exists.
+rust/src/** | docs/architecture.md
+src/visualizers/** | docs/architecture.md, docs/concept.md
+package.json | README.md, AGENTS.md
