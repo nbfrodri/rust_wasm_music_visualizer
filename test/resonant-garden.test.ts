@@ -46,7 +46,7 @@ function setup() {
 		bends[index] = bend;
 		return bends;
 	};
-	return { scene, visualizer, root, species, tips, key, update, base, up, snapshot, bendOnly };
+	return { scene, visualizer, root, species, tips, key, update, matrixOf, base, up, snapshot, bendOnly };
 }
 
 test('each species is one instanced mesh, and only the stalks carry tips', () => {
@@ -91,14 +91,30 @@ test('bending one stem moves no other stem', () => {
 	assert.ok(up(4).y < stems[4]!.height);
 });
 
-test('a tip stays on the end of its stalk as the stalk bends', () => {
-	const { update, tips, base, up, bendOnly } = setup();
+test('a bud takes the same placement as its stalk, so it stays on the end as the stalk bends', () => {
+	const { update, species, tips, bendOnly } = setup();
 	const firstStalk = counts.bass + counts.mid;
 	update({ bends: bendOnly(firstStalk, 0.9), windRadians: 1 });
-	const matrix = new THREE.Matrix4();
-	tips.getMatrixAt(0, matrix);
-	const tip = new THREE.Vector3().setFromMatrixPosition(matrix);
-	assert.ok(tip.distanceTo(base(firstStalk).add(up(firstStalk))) < 1e-4);
+	const stalk = new THREE.Matrix4();
+	const bud = new THREE.Matrix4();
+	species[2]!.getMatrixAt(0, stalk);
+	tips.getMatrixAt(0, bud);
+	assert.deepEqual(bud.elements, stalk.elements);
+});
+
+test('at rest a plant is turned the way the layout faced it and scaled evenly by its height', () => {
+	const { update, matrixOf } = setup();
+	update();
+	stems.forEach((stem, index) => {
+		const expected = new THREE.Matrix4().compose(
+			new THREE.Vector3(stem.x, GROUND_Y, stem.z),
+			new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), stem.turn),
+			new THREE.Vector3(stem.height, stem.height, stem.height),
+		);
+		matrixOf(index).elements.forEach((value, element) => {
+			assert.ok(near(value, expected.elements[element]!), `stem ${index}, element ${element}`);
+		});
+	});
 });
 
 test('the same values always give the same garden', () => {
@@ -129,6 +145,52 @@ test('reduced motion keeps the garden still while light and tips still follow th
 	assert.deepEqual(snapshot(), still);
 	assert.ok(key.intensity > dim);
 	assert.ok((tips.material as THREE.MeshStandardMaterial).emissiveIntensity > dark);
+});
+
+test('steady fast frames keep the whole garden and its shadows', () => {
+	const { visualizer, species, tips, key, root } = setup();
+	const values = { bends: new Float32Array(stems.length), daylight: 0, glow: 0, windRadians: 0 };
+	for (let i = 0; i < 600; i++) visualizer.update({ values, time: 0, delta: 1 / 60, reducedMotion: false });
+	assert.equal(key.castShadow, true);
+	assert.deepEqual([...species.map((instanced) => instanced.count), tips.count], [3, 4, 5, 5]);
+	assert.equal(root.userData.quality, 0);
+});
+
+test('frames that stay slow switch the shadows off first, then thin the plants, and never empty a species', () => {
+	const { visualizer, species, tips, key, root } = setup();
+	const values = { bends: new Float32Array(stems.length), daylight: 0, glow: 0, windRadians: 0 };
+	// Ten frames a second, for the given number of seconds.
+	const slow = (seconds: number) => {
+		for (let i = 0; i < seconds * 10; i++) visualizer.update({ values, time: 0, delta: 0.1, reducedMotion: false });
+	};
+	const drawn = () => [...species.map((instanced) => instanced.count), tips.count];
+	slow(1);
+	assert.equal(key.castShadow, true, 'a second of slow frames is tolerated');
+	slow(1);
+	assert.equal(key.castShadow, false);
+	assert.deepEqual(drawn(), [3, 4, 5, 5]);
+	slow(2);
+	assert.deepEqual(drawn(), [2, 2, 3, 3], 'half, rounded up');
+	slow(2);
+	assert.deepEqual(drawn(), [1, 1, 2, 2], 'a quarter, rounded up');
+	slow(30);
+	assert.deepEqual(drawn(), [1, 1, 2, 2]);
+	assert.equal(root.userData.quality, 3);
+});
+
+test('one slow frame among fast ones changes nothing, and quality does not come back by itself', () => {
+	const { visualizer, species, key } = setup();
+	const values = { bends: new Float32Array(stems.length), daylight: 0, glow: 0, windRadians: 0 };
+	const frames = (count: number, delta: number) => {
+		for (let i = 0; i < count; i++) visualizer.update({ values, time: 0, delta, reducedMotion: false });
+	};
+	for (let i = 0; i < 100; i++) { frames(1, 0.1); frames(5, 1 / 60); }
+	assert.equal(key.castShadow, true);
+	frames(40, 0.1);
+	assert.equal(species[0]!.count, 2);
+	frames(600, 1 / 60);
+	assert.equal(key.castShadow, false);
+	assert.equal(species[0]!.count, 2);
 });
 
 test('missing or non-finite values are drawn as rest', () => {

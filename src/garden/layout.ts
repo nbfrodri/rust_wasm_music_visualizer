@@ -7,6 +7,8 @@ export interface PlantedStem extends Stem {
 	height: number;
 	/** 0..1, a per-stem colour variation so the bed does not look stamped. */
 	tint: number;
+	/** Which way the plant faces, in radians around the vertical. */
+	turn: number;
 }
 
 export interface Species {
@@ -57,6 +59,8 @@ export function createLayout(
 	counts: Readonly<Record<Band, number>> = DEFAULT_COUNTS,
 ): PlantedStem[] {
 	const next = random(seed);
+	// A second stream for looks only, so a visual detail never moves a stem or retunes it.
+	const look = random(seed ^ 0x9e3779b9);
 	const between = (min: number, max: number) => min + (max - min) * next();
 	const stems: PlantedStem[] = [];
 	for (const band of ORDER) {
@@ -72,6 +76,7 @@ export function createLayout(
 				z,
 				height: between(species.height[0], species.height[1]),
 				tint: next(),
+				turn: look() * Math.PI * 2,
 			});
 		}
 	}

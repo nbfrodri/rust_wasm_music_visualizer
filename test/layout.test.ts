@@ -52,7 +52,13 @@ test('each stem swings near its species frequency, inside what the kernel accept
 		assert.ok(Math.abs(stem.frequencyHz - base) <= base * 0.1 + 1e-9);
 		assert.ok(stem.frequencyHz >= 0.2 && stem.frequencyHz <= 8);
 		assert.ok(stem.height > 0 && stem.tint >= 0 && stem.tint <= 1);
+		assert.ok(stem.turn >= 0 && stem.turn < Math.PI * 2);
 	}
+});
+
+test('plants of one species face different ways', () => {
+	const turns = new Set(createLayout(3, counts).map((stem) => stem.turn.toFixed(3)));
+	assert.ok(turns.size > 40);
 });
 
 test('the bass species is the slowest and the high species the fastest', () => {

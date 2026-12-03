@@ -295,6 +295,7 @@ if (new URLSearchParams(location.search).has('test')) {
     time: transport.audio.currentTime, motionTime, duration: transport.duration, gain: transport.gain,
     loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight, glow: values.glow, windRadians: values.windRadians },
     resilience: Number($('resilience').value), stems: STEMS.map((stem) => stem.band),
+    quality: scene.getObjectByName('Resonant Garden')?.userData.quality,
     reducedMotion: $('motion').checked, camera: camera.position.toArray(),
     drawCalls: renderer?.info.render.calls, geometries: renderer?.info.memory.geometries, fps,
     contextState: transport.context?.state, graphGain: transport.volume?.gain.value,
