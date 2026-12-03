@@ -8,9 +8,11 @@ Files that come from the host:
 
 - `index.html`, `vite.config.js`, `playwright.config.js`, `package.json` (scripts and dependencies, since edited)
 - `src/audio.js`, `src/features.js`, `src/rhythm.js`, `src/main.js`, `src/style.css`
-- `src/visualizers/tidal-orrery.js`, the reference visualizer, to be replaced by ours
-- `rust/`, the reference kernel, to be replaced by ours
-- `test/`, `scripts/generate-fixture.py`, `public/architecture.html`
+- `rust/Cargo.toml` and, inside `rust/src/lib.rs`, the functions `unit` and `smooth`
+- `test/features.test.mjs`, `test/e2e/instrument.spec.js` (since extended), `playwright.config.js`
+- `scripts/generate-fixture.py`, and the styling and structure of `public/architecture.html`
+
+The host's reference visualizer (`src/visualizers/tidal-orrery.js`), its test and its three mapping functions were removed in A1 and replaced by this project's own: the bend curve and spring in `rust/src/lib.rs`, `src/kernel.ts`, `src/garden/`, `src/visualizers/resonant-garden.ts`, their tests, and the text of `public/architecture.html`. `test/wasm-boundary.mjs` follows the host's approach with new checks.
 - `docs/host-readme.md`, the upstream README, kept unchanged for reference
 
 Changes made to the host on import are listed in commit `d8315a7`: the bundled music track and everything that referenced it were removed, the package manager was switched to pnpm, and the Pages base path was set to this repository's name.
