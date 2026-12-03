@@ -64,6 +64,8 @@ test('fresh load, local audio, mapped response, gain, mute, seek, loop and all s
   await page.keyboard.press('m');
   await setRange(page, 'gain', 0.7);
   await setRange(page, 'seek', 7);
+  // Without a GPU the steps above can outlast the 14 s file, and seeking an ended track does not restart it.
+  if (!(await diagnostic(page)).playing) await page.locator('#play').click();
   await expect.poll(async () => (await diagnostic(page)).features.high).toBeGreaterThan(0.1);
   expect((await diagnostic(page)).features.bass).toBeLessThan(0.02);
   await page.locator('#scene').focus();
@@ -200,6 +202,77 @@ test('the reed bends with bass, keeps swaying after a pause, and seek and reset 
   await expect.poll(bend).toBe(0);
   await page.waitForTimeout(400);
   expect(await bend()).toBe(0);
+});
+
+test('each species answers its own register', async ({ page }) => {
+  await ready(page);
+  const { stems } = await diagnostic(page);
+  const firstHigh = stems.indexOf('high');
+  expect(stems.indexOf('bass')).toBe(0);
+  expect(stems.indexOf('mid')).toBeGreaterThan(0);
+  expect(firstHigh).toBeGreaterThan(stems.indexOf('mid'));
+  const strongest = async (band) => {
+    const { values } = await diagnostic(page);
+    return Math.max(...values.bends.filter((_, index) => stems[index] === band).map(Math.abs));
+  };
+  await page.locator('#file').setInputFiles(waveFile());
+  await page.locator('#play').click();
+  // 0-6 s of the file is a 100 Hz tone: reeds move, stalks do not.
+  await expect.poll(() => strongest('bass')).toBeGreaterThan(0.2);
+  expect(await strongest('high')).toBeLessThan(0.05);
+  // 6-12 s is a 4.5 kHz tone: stalks move and their tips light up.
+  await setRange(page, 'seek', 7);
+  await expect.poll(() => strongest('high')).toBeGreaterThan(0.2);
+  await expect.poll(async () => (await diagnostic(page)).values.glow).toBeGreaterThan(0.1);
+  expect(await strongest('bass')).toBeLessThan(0.05);
+});
+
+test('resilience and wind direction are labelled, keyboard operable and restored by reset', async ({ page }) => {
+  await ready(page);
+  await expect(page.getByLabel('Resilience')).toHaveValue('0.25');
+  await expect(page.getByLabel('Wind direction')).toHaveValue('0');
+  await page.locator('#resilience').focus();
+  await page.keyboard.press('ArrowRight');
+  expect((await diagnostic(page)).resilience).toBeCloseTo(0.3);
+  await expect(page.locator('#resilience-output')).toHaveText('0.30');
+  await page.locator('#wind').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect((await diagnostic(page)).values.windRadians).toBeCloseTo(10 * Math.PI / 180);
+  await expect(page.locator('#wind-output')).toHaveText('10°');
+  await expect(page.locator('#wind')).toHaveAttribute('aria-valuetext', '10 degrees');
+  await page.locator('#reset').click();
+  expect((await diagnostic(page)).resilience).toBeCloseTo(0.25);
+  expect((await diagnostic(page)).values.windRadians).toBe(0);
+});
+
+test('lower resilience makes the garden sway longer after the sound stops', async ({ page }) => {
+  await ready(page);
+  await page.locator('#file').setInputFiles(waveFile());
+  // Largest reed bend between 1.2 s and 1.8 s after pausing, for one resilience setting.
+  const tail = async (resilience) => {
+    await setRange(page, 'resilience', resilience);
+    await page.locator('#play').click();
+    await expect.poll(async () => (await diagnostic(page)).values.bends[0]).toBeGreaterThan(0.2);
+    await page.waitForTimeout(1500);
+    const largest = await page.evaluate(() => new Promise((resolve) => {
+      document.getElementById('play').click();
+      const start = performance.now();
+      let peak = 0;
+      const tick = () => {
+        const elapsed = performance.now() - start;
+        if (elapsed > 1200) peak = Math.max(peak, Math.abs(window.orreryTest().values.bends[0]));
+        if (elapsed < 1800) requestAnimationFrame(tick); else resolve(peak);
+      };
+      requestAnimationFrame(tick);
+    }));
+    await page.locator('#reset').click();
+    return largest;
+  };
+  const tight = await tail(0.9);
+  const loose = await tail(0.15);
+  expect(loose).toBeGreaterThan(0.02);
+  expect(loose).toBeGreaterThan(tight * 3);
 });
 
 test('WebGL context loss pauses audio and recovers without a new graph', async ({ page }) => {
