@@ -1,9 +1,9 @@
 # Handoff: deliver Resonant Garden into the professor's repository
 
-- **Status:** paused, waiting for the owner
-- **Last updated:** 2026-12-06 17:00
+- **Status:** paused, waiting for the owner to say "deliver" (everything this repository needed first is done: `v1.2.0`)
+- **Last updated:** 2026-12-06 20:15
 - **Tool:** Claude Code
-- **Branch:** `docs/upstream-integration` (local only, not pushed)
+- **Branch:** none yet. The delivery gets its own branch, `entrega/resonant-garden`, in a fork of the professor's repository
 - **Plan / issue:** none. The owner said on 2026-12-06 that the project has to be integrated into <https://github.com/ruvebal/rust-wasm-music-visualizer>, and then: prepare it, but do nothing there until the owner has finished everything.
 
 ## Goal
