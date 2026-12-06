@@ -60,7 +60,8 @@ Machine: laptop, Intel Core i7-1185G7 with Iris Xe graphics (Tiger Lake GT2), Li
 | Draw calls | 5 | 17 |
 | Frame rate on the GPU, three registers playing | 60.0 fps, median 16.7 ms | 60.0 fps over 300 frames, median 16.7 ms, 95th percentile 16.7 ms, slowest 16.8 ms, at full quality |
 | Frame rate without a GPU (software renderer) | 20 fps at half the plants | 12.6 fps (79 ms a frame over 6 s) at the lowest step: a quarter of the plants, no grass, flowers or trees |
-| Browser suite, locally | 19 tests, 3.8 min | 21 tests, 6.8 min |
+| The host's own timing test without a GPU, which averages from page load and so includes the seconds before the garden has stepped down | 15.4 fps (A2) | 9.7 and 9.8 fps in two runs |
+| Browser suite, locally | 19 tests, 3.8 min | 21 tests, 6.8 and 7.0 min |
 
 Triangles around the bed, counted from the built geometry: the country 50,052 (trees are most of it), grass 23,400, clouds 10,080, meadow 5,760, flowers 5,760, streaks 2,560, sky 2,208, mountains 720, hills 576, sails 424, the rest under 150.
 
@@ -82,7 +83,7 @@ The trees were the largest single cost, so the quality steps were changed: they 
 
 ## Checks run
 
-`pnpm run check`; unit tests, 104 passing (45 before); the browser suite, 21 passing on the software renderer. A test in `test/e2e/release.spec.ts` was corrected: it compared the geometry count after a lost graphics context with the count before it, which only held while nothing was ever hidden. A new context holds what has been drawn since, so the test now requires no more than before, and exactly the same after three track replacements.
+`pnpm run check`; unit tests, 104 passing (45 before); the browser suite, 21 passing on the software renderer, run twice, the second time on the code as committed. A test in `test/e2e/release.spec.ts` was corrected: it compared the geometry count after a lost graphics context with the count before it, which only held while nothing was ever hidden. A new context holds what has been drawn since, so the test now requires no more than before, and exactly the same after three track replacements.
 
 ## Not verified
 
