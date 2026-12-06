@@ -1,6 +1,6 @@
 # Concept: Resonant Garden
 
-Status: built through A2. The garden has its three species and both controls. Numbers marked **Designed** were chosen, not measured; the predictions below were checked: see [A1 evidence](evidence/a1.md) and [A2 evidence](evidence/a2.md).
+Status: built through A3, then given a world around it and a wind that travels (2026-12-06, see [The setting](#the-setting)). The garden has its three species and both controls. Numbers marked **Designed** were chosen, not measured; the predictions below were checked: see [A1 evidence](evidence/a1.md) and [A2 evidence](evidence/a2.md).
 
 ## Concept statement
 
@@ -25,7 +25,8 @@ It is not an equalizer: no stem shows a level. Stems show *displacement with mem
                     wind direction  ───▶  (user control)
 ```
 
-- One ground disc, one key light casting shadows, soft ambient fill.
+- One flat ground disc for the bed, the sun as the key light casting shadows, soft fill from sky and ground.
+- Around the bed: a rolling meadow of grass and wild flowers, and beyond it a fantasy medieval country. See [The setting](#the-setting).
 - Species are planted in three depth bands with seeded jitter, so front stems overlap and occlude back ones from the default camera.
 - Reeds are cattails with a brown head and long leaves; grasses are tufts of arching leaves; stalks are thin, arch over and carry a glowing bud.
 - Each plant leans from its base as a whole; its curves are modelled, not simulated. Flexing along the stem in the vertex shader is a stretch goal.
@@ -37,7 +38,9 @@ It is not an equalizer: no stem shows a level. Stems show *displacement with mem
 | `bass` (35–250 Hz energy) | `bend_target` curve, then spring at ~0.8 Hz | Bend angle of the back reeds | Weight: low notes push slowly and keep swaying |
 | `mid` (250–2000 Hz) | `bend_target`, spring at ~1.6 Hz | Bend angle of the middle grasses | The body of the melody moving through the bed |
 | `high` (2–10 kHz) | `bend_target`, spring at ~3 Hz | Bend angle of the front stalks and emissive intensity of their tips | Sparkle: fast, short-lived shivers |
-| `rms` (overall level) | `smooth` with a time constant | Key-light intensity ("daylight") | Loud passages brighten the scene, quiet ones dim it |
+| `rms` (overall level) | `smooth` with a time constant | Key-light intensity ("daylight"), and the brightness of sky, haze, grass and flowers | Loud passages brighten the scene, quiet ones dim it |
+| Every band, over time | None in Rust: the simulation keeps the last few seconds and hands each stem the sound from `distance / 9` seconds ago | When each stem starts to bend | The sound is a wind that enters at one edge and crosses the bed: a gust is seen to travel |
+| `rms`, over time and distance | `bend_target`, then `smooth` at 0.2 s, for 32 places along the wind | Lean of the field's grass and flowers, speed and opacity of the drawn streaks, pennants, the windmill's sails, drift of the clouds | The wind is visible in the air and across the whole field, not only in the bed |
 | Silence (all features 0) | Springs decay toward rest | Stems return upright and stop | Stillness means silence; no idle animation fakes activity |
 | Seek, reset, new track | Host clears spring state | Stems snap to rest, no inherited sway | The picture never shows energy from audio that is no longer playing |
 
@@ -59,13 +62,25 @@ The student-authored kernel is a damped spring per stem, solved in closed form s
 | Control | Range | Effect |
 | --- | --- | --- |
 | Resilience | Damping ratio 0.15–0.90 (**Designed**) | Low: the garden lingers and rings. High: it settles almost immediately |
-| Wind direction | 0–360°, in steps of 5° | Turns the direction stems lean toward, so the user chooses which silhouettes overlap |
+| Wind direction | 0–360°, in steps of 5° | The way the wind blows: which edge of the garden the sound enters by, and the way stems, grass, flowers, pennants and streaks go with it |
 
 Both are labelled range inputs, reachable by keyboard, alongside the host's transport controls (play/pause, seek, gain, loop, reset).
 
 ## Reduced motion
 
-With reduced motion on, stems stay upright. Energy is shown only through tip glow and light intensity, which the host smooths with a time constant of at least 0.6 s. The garden remains readable without spatial movement.
+With reduced motion on, stems stay upright, the grass and flowers stand at rest, the pennants hang, the sails and clouds stop and the streaks are not drawn. Energy is shown only through tip glow and light intensity, which the host smooths with a time constant of at least 0.6 s. The garden remains readable without spatial movement.
+
+## The setting
+
+Added after the A3 release, at the student's direction: the garden looked like a model on a dark table, and was to become a real place.
+
+- **Ground.** The bed is flat; the meadow around it rolls, gently near the bed and more out in the field, and rises under the castle and the windmill. Grass and patches of wild flowers (poppy, cornflower, buttercup, daisy, foxglove, campion) grow on it.
+- **Country.** A castle on its hill, a windmill, six cottages, a ring of standing stones, trees, bushes and rocks; behind them hills, snow-topped mountains and a pale moon; above, a sky dome, the sun and clouds. Haze joins the far ground to the sky.
+- **Wind.** The sound is the wind. It enters at the upwind edge of the bed and crosses at 9 units a second (**Designed**), so plants upwind bend first. Pale ribbons in the air ride it; the grass and flowers lean as it passes; pennants stream out the way it blows; the windmill's sails turn; the clouds drift.
+
+What the setting does **not** do: none of it listens to a register. A viewer cannot read bass, mids or highs from the castle or the grass. Only the bed carries the three registers; the setting carries the overall level, as wind and as light. Everything in it rests in silence, like the bed: no idle animation fakes activity.
+
+One consequence for the tail. After a pause the sound already in the air keeps crossing the bed, so a plant at the downwind edge is still pushed for up to 0.69 s (the width of the bed, 6.2 units, at 9 units a second) before its spring is left to decay. Seek and Reset clear the wind as they clear the springs.
 
 ## Predictions to check in the browser
 

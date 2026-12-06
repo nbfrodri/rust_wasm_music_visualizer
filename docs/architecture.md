@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **A2 built** (2026-12-03). Every file below exists. The garden is 160 instanced stems in three species with two controls. The host's reference visualizer and kernel have been replaced.
+Status: **A3 released**, then the setting and the travelling wind were added (2026-12-06). Every file below exists. The garden is 160 instanced stems in three species with two controls, in a meadow with a country around it. The host's reference visualizer and kernel have been replaced.
 
 The design follows the course's X1 vertical slice ("Tidal Orrery"), which supplies the host. See [ADR 0001](adr/0001-course-x1-host.md) and [references](references.md#course-material).
 
@@ -13,17 +13,19 @@ flowchart TD
 	gain --> analyser[AnalyserNode<br/>2048-sample FFT]
 	analyser --> speakers[Speakers]
 	analyser --> features[features.js<br/>rms, bass, mid, high in 0..1]
-	features -- raw --> sim[simulation.ts<br/>per-stem position and velocity]
+	features -- raw --> wind[wind.ts<br/>last seconds of features]
+	wind -- sound from distance / 9 s ago --> sim[simulation.ts<br/>per-stem position and velocity]
 	features -- smoothed rms and high --> values
 	layout[layout.ts<br/>seeded stems] --> sim
 	layout --> visualizer
 	sim <--> kernel[Rust/Wasm kernel<br/>bend_target, spring step, smooth]
-	sim --> values[Bounded values<br/>bend per stem, daylight, glow, wind]
+	sim --> values[Bounded values<br/>bend per stem, gust profile,<br/>daylight, glow, wind direction]
 	values --> visualizer[createVisualizer<br/>Resonant Garden]
 	visualizer --> gpu[Three.js / WebGL2<br/>depth-tested scene]
 	controls[HTML controls and keyboard] --> media
 	controls -- resilience --> sim
 	controls -- wind direction --> values
+	controls -- wind direction --> sim
 ```
 
 One audio graph, one clock and one frame loop, all owned by the host. The visualizer never touches audio, the DOM or the kernel; the kernel never touches the browser.
@@ -34,11 +36,19 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 | --- | --- | --- | --- |
 | Audio transport | `src/audio.js` | Course host | One media element and audio graph, play/pause/seek/loop/gain, disposal |
 | Feature extraction | `src/features.js` | Course host | Normalized `rms`, `bass`, `mid`, `high`; silence gate |
-| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, the Resilience and Wind direction controls, reset wiring, diagnostics and page text | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
+| Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, the Resilience and Wind direction controls, reset wiring, diagnostics, page text, a lower camera that sees as far as the sky, and a dark ground behind the notes drawn over the stage | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
 | Kernel | `rust/src/lib.rs` | **Student** | Spring step, bend curve, smoothing; native tests |
 | Kernel loader | `src/kernel.ts` | **Student** | Fetch and instantiate the Wasm file, typed exports, failure reporting |
-| Simulation | `src/garden/simulation.ts` | **Student** | Per-stem position and velocity, calls the kernel each frame, produces `values`, `reset()` |
-| Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`: one instanced mesh per species and one for the tips; `update`/`resize`/`dispose`. No kernel or audio access |
+| Simulation | `src/garden/simulation.ts` | **Student** | Per-stem position and velocity, calls the kernel each frame with the sound that has reached each stem, produces `values` and the gust profile, `reset()` |
+| Wind | `src/garden/wind.ts` | **Student** | A fixed-rate record of the last seconds of features; how far downwind a point is; strength of the wind at a distance, read from a gust profile |
+| Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`: one instanced mesh per species and one for the tips, the lights, and the surroundings; `update`/`resize`/`dispose`. No kernel or audio access |
+| Surroundings | `src/visualizers/surroundings.ts` | **Student** | Puts together everything around the bed, borrows the scene's fog for the haze, and passes on wind, light and how much to draw |
+| Land | `src/visualizers/terrain.ts` | **Student** | Height of the ground at any point: flat under the bed, rolling in the meadow, raised under the castle and the windmill |
+| Backdrop | `src/visualizers/backdrop.ts` | **Student** | Sky dome, sun, meadow, hills and clouds; where the sun stands, which the key light uses |
+| Field | `src/visualizers/field.ts`, `src/visualizers/flowers.ts` | **Student** | Grass and wild flowers around the bed, one mesh each, leaning with the gust that has reached them |
+| Drawn wind | `src/visualizers/streaks.ts` | **Student** | Ribbons in the air that travel at the speed of the wind where they are and fade with it |
+| Scenery | `src/visualizers/scenery.ts`, `src/visualizers/pennants.ts` | **Student** | Castle, windmill, cottages, standing stones, trees, bushes and rocks merged into one mesh; mountains and moon; the sails that turn and the pennants that stream with the wind |
+| Shape helpers | `src/visualizers/build.ts` | **Student** | Paint a shape one colour, merge many shapes into one geometry, make a ball uneven, give a shape flat faces |
 | Plant shapes | `src/visualizers/plants.ts` | **Student** | One geometry per species and one for the bud, each one unit tall, built by sweeping a profile along a curve; colours on the vertices |
 | Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, how tall, facing which way and how fast each swings, from a seed. Species frequencies, depth bands and counts |
 
@@ -76,13 +86,15 @@ The host's contract, unchanged:
 
 ```ts
 createVisualizer({ scene, THREE, features, options }): {
-	update({ values, time, delta, reducedMotion }): void; // values: { bends, daylight, glow, windRadians }
+	update({ values, time, delta, reducedMotion }): void; // values: { bends, gusts, daylight, glow, windRadians }
 	resize({ width, height, pixelRatio }): void;
 	dispose(): void; // idempotent
 }
 ```
 
-The module adds and removes only its own root group. It does not change the scene background, replace the camera, start a second animation loop or create an audio graph. `dispose()` frees every geometry, material and texture it created, once.
+The module adds and removes only its own root group. It does not change the scene background, replace the camera, start a second animation loop or create an audio graph. It does replace `scene.fog` with its own haze, because fog belongs to the scene and not to an object in it, and `dispose()` puts back the fog it found. `dispose()` frees every geometry, material and texture it created, once.
+
+`values.gusts` is optional: without it the air is calm and everything around the bed rests.
 
 ## Time and discontinuities
 
@@ -99,7 +111,7 @@ The module adds and removes only its own root group. It does not change the scen
 | A file that is not audio, or is empty | Refused before loading: the current track keeps playing and a message says what to choose |
 | An audio file the browser cannot decode | It replaces the track, because only loading reveals it is broken. Playback stops, the message says to choose another file or use the test tone, and every control stays usable |
 | Non-finite numbers at the kernel boundary | Clamped to silence inside Rust |
-| No usable GPU, or frames that stay slow | The garden drops its shadows, then draws half and a quarter of its plants; sound, controls and motion keep working |
+| No usable GPU, or frames that stay slow | The garden drops its shadows and half of the field and the trees, then draws half and a quarter of its plants with no grass or flowers around them and, in the end, no trees; sound, controls and motion keep working |
 
 The first four are inherited from the host and were re-verified after our edits; each has a browser test, listed in [A3 evidence](evidence/a3.md).
 
@@ -119,16 +131,24 @@ A stem leans by `bend × 0.7` radians (`MAX_BEND_RADIANS`, Designed), so the lar
 
 All Designed. Each frame the visualizer writes one matrix per plant: its planted position, its own turn, a lean of the whole plant from its base by its bend toward the wind, and an even scale by its height. A bud is modelled in its stalk's space and takes the same matrix. The lean is rigid: the curves are in the shapes, and a plant does not flex along its length. `update` reuses the same scratch objects, so it allocates nothing. Instanced meshes are not frustum-culled because their instances move.
 
-The visualizer also watches the frame time it is given. When frames stay slower than 20 a second for 1.5 s it draws one step less: without shadows, then half the plants, then a quarter (`QUALITY` in the visualizer, Designed). It never steps back up, and it changes only what is drawn: the simulation still moves every stem. The current step is in the root group's `userData.quality`.
+The visualizer also watches the frame time it is given. When frames stay slower than 20 a second for 1.5 s it draws one step less: without shadows and with half the grass, flowers, trees, bushes and rocks; then half the plants, no grass or flowers and a quarter of the trees; then a quarter of the plants and no trees (`QUALITY` in the visualizer, Designed). What is built (castle, windmill, cottages, stones) is always drawn. It never steps back up, and it changes only what is drawn: the simulation still moves every stem. The current step is in the root group's `userData.quality`.
 
 A plant's turn comes from a second seeded stream used only for looks, so changing how plants look never moves a stem or changes its frequency.
 
 | Control | Reaches | Effect |
 | --- | --- | --- |
 | Resilience | `simulation.step(..., dampingRatio)` | Damping ratio of every spring, 0.15–0.90 |
-| Wind direction | `values.windRadians` | Direction in the ground plane that stems lean toward; changes the picture, not the simulation |
+| Wind direction | `values.windRadians` and `simulation.step(..., windRadians)` | The way the wind blows in the ground plane: stems lean that way, and the sound reaches the stems upwind first |
 
-Under reduced motion the visualizer draws every bend as zero; daylight and glow still change, smoothed by the host with a time constant of at least 0.6 s. Measurements are in [A2 evidence](evidence/a2.md).
+Under reduced motion the visualizer draws every bend as zero and leaves everything around the bed at rest; daylight and glow still change, smoothed by the host with a time constant of at least 0.6 s. Measurements are in [A2 evidence](evidence/a2.md).
+
+## Wind and setting
+
+The wind is the sound, delayed. `wind.ts` keeps the features of the last few seconds in a ring, sampled 120 times a second whatever the frame rate. Each frame the simulation works out how far downwind each stem stands, measured from the upwind edge of the bed along the wind's direction, and feeds its spring the sound from `distance / 9` seconds ago (`WIND_SPEED`, Designed). A stem with no place gets the sound at once, as before. `reset()` clears the record with the springs.
+
+The simulation also fills `gusts`: 32 strengths from the upwind edge of the bed to the far end of the field, each the delayed level through the kernel's `bend_target` and `smooth` (0.2 s). It is the only thing the surroundings know about the sound. `strengthAt(gusts, distance)` reads it; the grass, the flowers, the streaks, the pennants, the sails and the clouds all call it with where they stand. None of them has state that outlives the wind: in calm air they are at rest, and the only clocks are the shimmer and ripple phases, which stop under reduced motion.
+
+Everything that stands still is built once from simple shapes and merged: the country is one mesh and one draw call (about 50,000 triangles), the grass one, the flowers one. Grass, flowers, streaks and pennants move by rewriting corner positions in a buffer that is allocated once; nothing is allocated per frame. The whole scene is 17 draw calls. The land is a function, `heightAt(x, z)`: the meadow mesh, every blade and flower and every building ask it for the height of the ground where they stand, so nothing floats or sinks.
 
 ## Checks and release
 
@@ -137,7 +157,7 @@ Under reduced motion the visualizer draws every bend as zero; daylight and glow 
 | Kernel maths | `rust/src/lib.rs` | `cargo test`, natively |
 | Modules through the compiled kernel | `test/*.test.ts`, `test/*.test.mjs` | `node --test`; no browser |
 | Wasm boundary | `test/wasm-boundary.mjs` | Node, against the built `.wasm` |
-| The page | `test/e2e/instrument.spec.js` (host's suite, extended), `test/e2e/release.spec.ts` (release checks), helpers in `test/e2e/support.ts` | Playwright in Chromium, against the production build |
+| The page | `test/e2e/instrument.spec.js` (host's suite, extended), `test/e2e/release.spec.ts` (release checks), `test/e2e/wind.spec.ts` (the wind crosses the garden), helpers in `test/e2e/support.ts` | Playwright in Chromium, against the production build |
 
 The page exposes its state to the browser tests through `window.orreryTest()`, only when opened with `?test`.
 
