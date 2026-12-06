@@ -44,6 +44,7 @@ Reviewed 2026-12-01.
 - tack sets active in the owner's clone since 2026-12-01: `go-rust`, `typescript`, `testing`, `accessibility`, `performance`, `review`; `security` and `devops` since 2026-12-03. Activation is local to a clone, not stored in the repository.
 - Added in A3 (2026-12-03): `@axe-core/playwright` for the accessibility scan, and a `deploy` job in CI that publishes `dist/` to GitHub Pages from `main` after the checks pass (the owner chose to publish on 2026-12-03). Actions that are not GitHub's own are pinned to a commit.
 - Added after A3 (2026-12-06): the setting and the travelling wind, at the owner's direction. No new dependency: every shape is built in code. Evidence in `docs/evidence/setting.md`.
+- Added the same day, after `v1.1.0`, at the owner's direction: a fuller country with things that live in it, a built-in piece of music written by `scripts/generate-music.py` (Python's standard library only; the generated file is committed), and `src/clocks.js` with its test from the course host at `b9a720c`. No new dependency.
 
 ## Project capabilities
 Reuse existing local skills and agent definitions. Add and index project-local capabilities when authorized work demonstrates a reusable need; follow the lessons skill's project-capabilities policy. Do not create empty catalogs.

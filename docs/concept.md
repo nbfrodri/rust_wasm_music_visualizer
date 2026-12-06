@@ -74,13 +74,18 @@ With reduced motion on, stems stay upright, the grass and flowers stand at rest,
 
 Added after the A3 release, at the student's direction: the garden looked like a model on a dark table, and was to become a real place.
 
-- **Ground.** The bed is flat; the meadow around it rolls, gently near the bed and more out in the field, and rises under the castle and the windmill. Grass and patches of wild flowers (poppy, cornflower, buttercup, daisy, foxglove, campion) grow on it.
-- **Country.** A castle on its hill, a windmill, six cottages, a ring of standing stones, trees, bushes and rocks; behind them hills, snow-topped mountains and a pale moon; above, a sky dome, the sun and clouds. Haze joins the far ground to the sky.
+- **Ground.** The bed is flat; the meadow around it rolls, gently near the bed and more out in the field, and rises under the castle, the windmill and a ruined tower, and dips into a pond. Grass and patches of wild flowers (poppy, cornflower, buttercup, daisy, foxglove, campion) grow on it, and four fenced plots of wheat.
+- **Country.** A castle on its hill, a windmill, a village with a chapel, hamlets and a farm with its barn, wells and haystacks (19 cottages on every side of the bed), a ruined watchtower, a fold of sheep, dry-stone walls, a ring of standing stones, groves of trees, bushes, rocks and mushrooms; behind them hills, snow-topped mountains and a pale moon; above, a sky dome, the sun and clouds. Haze joins the far ground to the sky.
 - **Wind.** The sound is the wind. It enters at the upwind edge of the bed and crosses at 9 units a second (**Designed**), so plants upwind bend first. Pale ribbons in the air ride it; the grass and flowers lean as it passes; pennants stream out the way it blows; the windmill's sails turn; the clouds drift.
+- **Life.** Added the same day, because the country still looked empty and still. Three flocks of birds circle, over the meadow, round the castle and far out; butterflies sit on the flowers near the bed; smoke stands over every chimney. All of it is the wind again: the birds fly and beat their wings as fast as the wind is strong where they are, the butterflies leave their flowers when it reaches them and settle when it drops, and the smoke bends the way it blows.
 
-What the setting does **not** do: none of it listens to a register. A viewer cannot read bass, mids or highs from the castle or the grass. Only the bed carries the three registers; the setting carries the overall level, as wind and as light. Everything in it rests in silence, like the bed: no idle animation fakes activity.
+What the setting does **not** do: none of it listens to a register. A viewer cannot read bass, mids or highs from the castle or the grass. Only the bed carries the three registers; the setting carries the overall level, as wind and as light. Everything in it rests in silence, like the bed: no idle animation fakes activity. In silence the birds hang where they are with level wings, the butterflies sit folded and the smoke stands straight.
 
 One consequence for the tail. After a pause the sound already in the air keeps crossing the bed, so a plant at the downwind edge is still pushed for up to 0.69 s (the width of the bed, 6.2 units, at 9 units a second) before its spring is left to decay. Seek and Reset clear the wind as they clear the springs.
+
+## The music
+
+The page starts with a piece of its own, "Meadow dance", instead of only the host's test tone, which stays one button away. It is not a recording: `scripts/generate-music.py` computes it, with Python's standard library alone, and the file it writes is in the repository. **Designed:** D Dorian, six eighths to the bar, 24 bars, 36 seconds, made to loop. Its instruments were chosen for the garden's three registers: a drone and a frame drum for the reeds, a plucked string and a pipe for the grasses, jingles and a small bell for the stalks. It begins quietly and adds instruments every eight bars, so that the garden is seen to grow busier with it.
 
 ## Predictions to check in the browser
 

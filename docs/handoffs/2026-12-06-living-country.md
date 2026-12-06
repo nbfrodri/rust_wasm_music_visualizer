@@ -1,7 +1,7 @@
 # Handoff: a fuller, livelier country, its own music, and the host's clocks
 
-- **Status:** in progress (nothing built yet; decisions taken)
-- **Last updated:** 2026-12-06 17:20
+- **Status:** in progress (built and unit-tested; browser suite and pull request pending)
+- **Last updated:** 2026-12-06 19:05
 - **Tool:** Claude Code
 - **Branch:** `feat/living-country` (local only, not pushed; from `main` at `fc84e43`)
 - **Plan / issue:** none. Three requests by the owner on 2026-12-06, to be finished before the delivery in [the other handoff](2026-12-06-upstream-integration.md).
@@ -20,26 +20,21 @@
 
 ## Done
 
-Nothing in code. Read and measured so far:
+Built, with unit tests, on this branch:
 
-- Everything built stands in the half of the country behind the bed (castle at z −29, mill at −11, −11); the view from the other side shows only field and trees.
-- Camera: 5.5 to 13 units from the middle, height 1.45, so nothing tall may stand closer than about 15 units and low things may stand from 4.8.
-- The built-in sound is `public/audio/fixture-tone.wav`, made by `scripts/generate-fixture.py` (standard library only), loaded through `fixtureUrl` in `src/main.js` and `useFixture()` in `src/audio.js`. The browser tests depend on that tone, so it stays; the new piece is added beside it.
-- `ffmpeg` is installed here; `numpy` is not.
-- The professor's host since `8850af1`: `src/clocks.js` (77 lines) and `test/clocks.test.mjs`, `clocks()` on the transport and two comments in `src/audio.js`, a clock line in the readings, `clocks` in the diagnostics, and CSS for it. `assembly_twist` and the correspondence table belong to their kernel and their sculpture, not to ours.
+- **Life** (`src/visualizers/life.ts`): three flocks of birds, 26 butterflies on the flowers near the bed, smoke over each of the 19 chimneys. All follow the wind where they are and rest without it; dropped at the lowest quality step.
+- **Buildings and things** (`src/visualizers/props.ts`, placed by `scenery.ts`): chapel, barn, ruined tower on its own rise, wells, haystacks, a fold with sheep, fences, dry-stone walls near the bed, a pond in a hollow, 19 cottages on every side. Roads were left out: a flat strip fights the coarse meadow mesh for depth.
+- **Vegetation:** 11 groves (far trees with fewer triangles), four plots of wheat (every third tuft of the field), 44 flower patches, mushrooms, more bushes.
+- **Sky:** 17 clouds at two heights.
+- **Music:** `scripts/generate-music.py` writes `public/audio/meadow-dance.wav` (36 s, mono, 24 kHz, 1.7 MB). It is what the page starts with; "Test tone" is the button beside it. The host's tests load their own files or click "Test tone", so none depended on the default.
+- **Host clocks:** `src/clocks.js` and its test copied from the professor's `b9a720c`; `clocks()` on the transport, the clock line under the readings, `clocks` in the diagnostics.
+- Documentation: concept, architecture, the public architecture page, credits, README, `AI-USE.md` (what the tool did; the Verification answers are still the owner's).
 
 ## Next
 
-Designed, not built. In this order, one commit each, tests first:
-
-1. **Life** (new `src/visualizers/life.ts`): birds in flocks that fly and beat their wings with the wind where they are; butterflies over the flowers near the bed; smoke from the cottage chimneys that bends downwind with the gust strength. All of it rests in silence and under reduced motion, like the sails and the pennants, and is dropped with the grass on slow machines. Sheep on the slopes, standing still.
-2. **Buildings** (in `src/visualizers/scenery.ts`, new builders in their own file if it grows past about 450 lines): a village with a chapel on the side that is now empty, a ruined watchtower on its own knoll, a farm with barn, haystacks and a well, fences, a low wall or fence near the bed, roads from the bed to the castle and the mill (grass must not grow on them: `src/visualizers/field.ts` and `flowers.ts` ask the terrain).
-3. **Vegetation:** groves instead of single trees (far trees with fewer triangles, since the camera never goes there), wheat plots that show the wind as waves, more flower patches, mushrooms and more bushes close to the bed.
-4. **Sky:** more clouds, of more than one kind.
-5. Measure again on the GPU and on the software renderer; anything that is always drawn must stay small, the rest goes into the quality steps. Update `docs/evidence/setting.md`, `docs/concept.md`, `docs/architecture.md`, `public/architecture.html`, `CREDITS.md`, `AI-USE.md`.
-6. **Music:** `scripts/generate-music.py`, standard library only: a short loop in a medieval mode with a plucked string, a drone, a frame drum and a pipe, so that the three registers each have something to do. Encode with `ffmpeg` if the file is too large as WAV. A second button beside "Test tone"; the test tone stays the default for the tests. Credit it as generated.
-7. **Host clocks:** copy `src/clocks.js` and its test from the professor's `main` (credited in `CREDITS.md`), add `clocks()` to our transport, the clock line to the readings and `clocks` to the diagnostics; a browser test that the clocks are labelled and advance while playing.
-8. Full suite, pull request, CI, ask before merging and tagging.
+1. Full browser suite, pull request, CI; ask the owner before merging and tagging.
+2. The owner looks at the scene and listens to the music: nobody has heard it, the tool checked it with a spectrogram and level measurements only.
+3. Then the delivery in [the other handoff](2026-12-06-upstream-integration.md), from the new tag.
 
 ## Open questions and known limits
 

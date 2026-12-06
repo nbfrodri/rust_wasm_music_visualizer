@@ -7,7 +7,7 @@ Checked 2026-12-01. Versions are what the registries and the local machine repor
 | What | Where | Use |
 | --- | --- | --- |
 | Teaching pack | <https://github.com/ruvebal/web-atelier-udit/tree/main/frontend-pedagogy/DEV_PLAN/RUST-WASM-MUSIC-VISUALIZER> (read at commit `c7d3951`, MIT) | Source of the brief. `ARCHITECTURE.md`, `CURRICULUM.md` and `TEACHER-GUIDE.md` explain what each studio expects |
-| Runnable starter, X1 "Tidal Orrery" | <https://github.com/ruvebal/rust-wasm-music-visualizer> (commit `8850af1`, no license file), app in `web-foundations/private/x1-vertical-slice/` | The host we plan to build on ([ADR 0001](adr/0001-course-x1-host.md)). Its README documents the module contract and every Rust function |
+| Runnable starter, X1 "Tidal Orrery" | <https://github.com/ruvebal/rust-wasm-music-visualizer> (commit `8850af1`, no license file; `src/clocks.js` and its test from the later `b9a720c`), app in `web-foundations/private/x1-vertical-slice/` | The host we plan to build on ([ADR 0001](adr/0001-course-x1-host.md)). Its README documents the module contract and every Rust function |
 | Live demo | <https://ruvebal.github.io/rust-wasm-music-visualizer/> | Reference behaviour for transport, keyboard and reduced motion |
 | Our copy of the brief | [CHALLENGE.md](CHALLENGE.md) | Requirements and rubric |
 

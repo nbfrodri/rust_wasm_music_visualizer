@@ -34,7 +34,8 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 
 | Part | File | Owner | Responsibility |
 | --- | --- | --- | --- |
-| Audio transport | `src/audio.js` | Course host | One media element and audio graph, play/pause/seek/loop/gain, disposal |
+| Audio transport | `src/audio.js` | Course host, edited: a second built-in sound (`useMusic`), which is what the page starts with | One media element and audio graph, play/pause/seek/loop/gain, the labelled clocks, disposal |
+| Clocks | `src/clocks.js` | Course host, unchanged | Track time, the audio context's time and the time that reaches the ear, kept apart and labelled |
 | Feature extraction | `src/features.js` | Course host | Normalized `rms`, `bass`, `mid`, `high`; silence gate |
 | Host shell | `src/main.js`, `index.html`, `src/style.css` | Course host, edited: imports, kernel loading, the simulation call, the Resilience and Wind direction controls, reset wiring, diagnostics, page text, a lower camera that sees as far as the sky, and a dark ground behind the notes drawn over the stage | DOM, keyboard, Wasm loading, renderer, camera, frame loop, status and errors |
 | Kernel | `rust/src/lib.rs` | **Student** | Spring step, bend curve, smoothing; native tests |
@@ -43,12 +44,14 @@ One audio graph, one clock and one frame loop, all owned by the host. The visual
 | Wind | `src/garden/wind.ts` | **Student** | A fixed-rate record of the last seconds of features; how far downwind a point is; strength of the wind at a distance, read from a gust profile |
 | Visualizer | `src/visualizers/resonant-garden.ts` | **Student** | Owned scene subtree drawn from `values`: one instanced mesh per species and one for the tips, the lights, and the surroundings; `update`/`resize`/`dispose`. No kernel or audio access |
 | Surroundings | `src/visualizers/surroundings.ts` | **Student** | Puts together everything around the bed, borrows the scene's fog for the haze, and passes on wind, light and how much to draw |
-| Land | `src/visualizers/terrain.ts` | **Student** | Height of the ground at any point: flat under the bed, rolling in the meadow, raised under the castle and the windmill |
+| Land | `src/visualizers/terrain.ts` | **Student** | Height of the ground at any point: flat under the bed, rolling in the meadow, raised under the castle, the windmill and the ruin, hollowed for the pond; where the wheat plots are and where there is water |
 | Backdrop | `src/visualizers/backdrop.ts` | **Student** | Sky dome, sun, meadow, hills and clouds; where the sun stands, which the key light uses |
-| Field | `src/visualizers/field.ts`, `src/visualizers/flowers.ts` | **Student** | Grass and wild flowers around the bed, one mesh each, leaning with the gust that has reached them |
+| Field | `src/visualizers/field.ts`, `src/visualizers/flowers.ts` | **Student** | Grass, wheat in its plots and wild flowers around the bed, one mesh each, leaning with the gust that has reached them |
 | Drawn wind | `src/visualizers/streaks.ts` | **Student** | Ribbons in the air that travel at the speed of the wind where they are and fade with it |
-| Scenery | `src/visualizers/scenery.ts`, `src/visualizers/pennants.ts` | **Student** | Castle, windmill, cottages, standing stones, trees, bushes and rocks merged into one mesh; mountains and moon; the sails that turn and the pennants that stream with the wind |
-| Shape helpers | `src/visualizers/build.ts` | **Student** | Paint a shape one colour, merge many shapes into one geometry, make a ball uneven, give a shape flat faces |
+| Scenery | `src/visualizers/scenery.ts`, `src/visualizers/pennants.ts` | **Student** | Where everything in the country stands. Castle, windmill, cottages and the smaller things from `props.ts`, then trees, bushes, rocks and mushrooms, merged into one mesh in that order so that slow machines can drop the end of it; mountains and moon; the sails that turn and the pennants that stream with the wind |
+| Smaller buildings and things | `src/visualizers/props.ts` | **Student** | Chapel, barn, ruined tower, well, haystack, fence, wall, sheep, mushrooms and pond, each as painted shapes standing on 0, 0 |
+| Life | `src/visualizers/life.ts` | **Student** | Birds in flocks, butterflies and chimney smoke, one mesh each, moved by the wind where they are and at rest without it |
+| Shape helpers | `src/visualizers/build.ts` | **Student** | Paint a shape one colour, merge many shapes into one geometry, make a ball uneven, give a shape flat faces, a ridged roof; the colours of stone, tile, thatch and timber |
 | Plant shapes | `src/visualizers/plants.ts` | **Student** | One geometry per species and one for the bud, each one unit tall, built by sweeping a profile along a curve; colours on the vertices |
 | Layout | `src/garden/layout.ts` | **Student** | Which stems exist, where, how tall, facing which way and how fast each swings, from a seed. Species frequencies, depth bands and counts |
 
@@ -146,9 +149,9 @@ Under reduced motion the visualizer draws every bend as zero and leaves everythi
 
 The wind is the sound, delayed. `wind.ts` keeps the features of the last few seconds in a ring, sampled 120 times a second whatever the frame rate. Each frame the simulation works out how far downwind each stem stands, measured from the upwind edge of the bed along the wind's direction, and feeds its spring the sound from `distance / 9` seconds ago (`WIND_SPEED`, Designed). A stem with no place gets the sound at once, as before. `reset()` clears the record with the springs.
 
-The simulation also fills `gusts`: 32 strengths from the upwind edge of the bed to the far end of the field, each the delayed level through the kernel's `bend_target` and `smooth` (0.2 s). It is the only thing the surroundings know about the sound. `strengthAt(gusts, distance)` reads it; the grass, the flowers, the streaks, the pennants, the sails and the clouds all call it with where they stand. None of them has state that outlives the wind: in calm air they are at rest, and the only clocks are the shimmer and ripple phases, which stop under reduced motion.
+The simulation also fills `gusts`: 32 strengths from the upwind edge of the bed to the far end of the field, each the delayed level through the kernel's `bend_target` and `smooth` (0.2 s). It is the only thing the surroundings know about the sound. `strengthAt(gusts, distance)` reads it; the grass, the wheat, the flowers, the streaks, the pennants, the sails, the clouds, the birds, the butterflies and the smoke all call it with where they stand. None of them has state that outlives the wind: in calm air they are at rest, and the only clocks are the shimmer and ripple phases, which stop under reduced motion.
 
-Everything that stands still is built once from simple shapes and merged: the country is one mesh and one draw call (about 50,000 triangles), the grass one, the flowers one. Grass, flowers, streaks and pennants move by rewriting corner positions in a buffer that is allocated once; nothing is allocated per frame. The whole scene is 17 draw calls. The land is a function, `heightAt(x, z)`: the meadow mesh, every blade and flower and every building ask it for the height of the ground where they stand, so nothing floats or sinks.
+Everything that stands still is built once from simple shapes and merged: the country is one mesh and one draw call (about 100,000 triangles), the grass and wheat one, the flowers one. Grass, flowers, streaks, pennants, birds, butterflies and smoke move by rewriting corner positions in a buffer that is allocated once; nothing is allocated per frame. The whole scene is 19 draw calls. The country's mesh is ordered: what is built, then the smaller things people put there, then trees and other wild things, so the quality steps can draw less of it by shortening the range drawn, and never cut a thing in two. The land is a function, `heightAt(x, z)`: the meadow mesh, every blade and flower and every building ask it for the height of the ground where they stand, so nothing floats or sinks.
 
 ## Checks and release
 
@@ -157,7 +160,7 @@ Everything that stands still is built once from simple shapes and merged: the co
 | Kernel maths | `rust/src/lib.rs` | `cargo test`, natively |
 | Modules through the compiled kernel | `test/*.test.ts`, `test/*.test.mjs` | `node --test`; no browser |
 | Wasm boundary | `test/wasm-boundary.mjs` | Node, against the built `.wasm` |
-| The page | `test/e2e/instrument.spec.js` (host's suite, extended), `test/e2e/release.spec.ts` (release checks), `test/e2e/wind.spec.ts` (the wind crosses the garden), helpers in `test/e2e/support.ts` | Playwright in Chromium, against the production build |
+| The page | `test/e2e/instrument.spec.js` (host's suite, extended), `test/e2e/release.spec.ts` (release checks), `test/e2e/wind.spec.ts` (the wind crosses the garden), `test/e2e/music.spec.ts` (the built-in music and the clocks), helpers in `test/e2e/support.ts` | Playwright in Chromium, against the production build |
 
 The page exposes its state to the browser tests through `window.orreryTest()`, only when opened with `?test`.
 
