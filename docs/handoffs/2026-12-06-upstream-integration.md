@@ -1,9 +1,9 @@
 # Handoff: deliver Resonant Garden into the professor's repository
 
-- **Status:** paused, waiting for the owner
-- **Last updated:** 2026-12-06 17:00
+- **Status:** paused, waiting for the owner to say "deliver" (everything this repository needed first is done: `v1.2.0`)
+- **Last updated:** 2026-12-06 20:15
 - **Tool:** Claude Code
-- **Branch:** `docs/upstream-integration` (local only, not pushed)
+- **Branch:** none yet. The delivery gets its own branch, `entrega/resonant-garden`, in a fork of the professor's repository
 - **Plan / issue:** none. The owner said on 2026-12-06 that the project has to be integrated into <https://github.com/ruvebal/rust-wasm-music-visualizer>, and then: prepare it, but do nothing there until the owner has finished everything.
 
 ## Goal
@@ -46,7 +46,7 @@ The full `pnpm test` from inside the nested folder: 12 Rust tests, 104 unit test
 
 When the owner says to deliver:
 
-1. Ask which commit or tag to deliver. It must be a release made after the host options were adopted and after the owner filled in `AI-USE.md`; `v1.1.0` has neither.
+1. Ask which commit to deliver. `v1.2.0` (2026-12-06) has the host's clocks and the owner's `AI-USE.md` answers; `main` after the release notes that follow it differs only in documentation (status lines, the archived handoff) and is the cleaner copy.
 2. Fork `ruvebal/rust-wasm-music-visualizer` to the owner's account and clone the fork outside this repository.
 3. In the fork, from its current `main`, create `entrega/resonant-garden` and copy the tracked files:
 

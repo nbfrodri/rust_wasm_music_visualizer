@@ -1,10 +1,10 @@
 # Handoff: a fuller, livelier country, its own music, and the host's clocks
 
-- **Status:** in progress (pull request #7 open, CI running; waiting for the owner to look, listen and decide on merging)
-- **Last updated:** 2026-12-06 19:53
+- **Status:** done
+- **Last updated:** 2026-12-06 20:25
 - **Tool:** Claude Code
-- **Branch:** `feat/living-country` (pushed, pull request #7; from `main` at `fc84e43`)
-- **Plan / issue:** none. Three requests by the owner on 2026-12-06, to be finished before the delivery in [the other handoff](2026-12-06-upstream-integration.md).
+- **Branch:** `feat/living-country`, pull request [#7](https://github.com/nbfrodri/rust_wasm_music_visualizer/pull/7), merged as `974226f` and tagged `v1.2.0`
+- **Plan / issue:** none. Three requests by the owner on 2026-12-06, to be finished before the delivery in [the other handoff](../../handoffs/2026-12-06-upstream-integration.md).
 
 ## Goal
 
@@ -32,10 +32,9 @@ Built, with unit tests, on this branch:
 
 ## Next
 
-1. CI on pull request #7. The whole browser suite passed locally except the first form of the music test, which was rewritten and passed alone; CI is its first whole run.
-2. The owner looks at the scene and listens to the music (`pnpm run dev`): nobody has heard it, the tool checked it with measurements only. The music was made louder once already, because the first version barely moved the garden; see the evidence.
-3. Ask the owner before merging and before tagging (proposed: `v1.2.0`).
-4. Then the delivery in [the other handoff](2026-12-06-upstream-integration.md), from the new tag.
+Nothing here. CI passed on `e92e303` (10.5 min), the owner said to merge and to tag, and `v1.2.0` is the annotated tag on the merge commit `974226f`. What follows is the delivery in [the other handoff](../../handoffs/2026-12-06-upstream-integration.md), only when the owner says so.
+
+The owner's Verification answers in `AI-USE.md` and the student's part of `docs/evidence/a1.md` were written on 2026-12-06 from the owner's answers; one line of A1 is still the owner's (what a pause on a loud passage looks like).
 
 ## Open questions and known limits
 
