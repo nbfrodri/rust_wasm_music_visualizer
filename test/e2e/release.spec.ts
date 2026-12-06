@@ -110,7 +110,7 @@ test('a file that cannot be decoded says so, keeps the controls usable and the t
 	await expect(page.locator('#status')).toContainText('Cannot decode');
 	await expect(page.locator('#status')).toContainText('use the test tone');
 	expect((await diagnostic(page)).playing).toBe(false);
-	for (const id of ['file', 'fixture', 'mute', 'reset', 'gain', 'resilience', 'wind', 'motion']) {
+	for (const id of ['file', 'music', 'fixture', 'mute', 'reset', 'gain', 'resilience', 'wind', 'motion']) {
 		await expect(page.locator(`#${id}`)).toBeEnabled();
 	}
 	await setRange(page, 'wind', 90);

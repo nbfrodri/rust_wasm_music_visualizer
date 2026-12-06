@@ -255,27 +255,35 @@ test('the sun is the key light: it shines from where the sun stands', () => {
 	assert.ok(key.position.clone().normalize().distanceTo(sun.position.clone().normalize()) < 1e-6);
 });
 
-test('wind reaches the field and the streaks; without it, and under reduced motion, they rest', () => {
+test('wind reaches the field, the birds and the streaks; without it, and under reduced motion, they rest', () => {
 	const { root, update } = setup();
 	const field = root.getObjectByName('Field') as THREE.Mesh;
+	const birds = root.getObjectByName('Birds') as THREE.Mesh;
+	/** Where each bird's body is: its head and its tail, the first six of its twelve numbers. Its wing tips come after. */
+	const flock = () => [...(birds.geometry.getAttribute('position').array as Float32Array)].filter((_, i) => i % 12 < 6);
 	const wind = root.getObjectByName('Wind') as THREE.LineSegments;
 	const clouds = root.getObjectByName('Clouds')!;
 	const tips = () => [...(field.geometry.getAttribute('position').array as Float32Array)];
 	update();
 	const rest = tips();
+	const gliding = flock();
 	const turned = clouds.rotation.y;
 	const gusts = new Float32Array(32).fill(1);
 	update({ gusts });
 	assert.notDeepEqual(tips(), rest);
+	assert.notDeepEqual(flock(), gliding, 'the birds fly');
+	const flown = flock();
 	assert.ok(clouds.rotation.y > turned, 'clouds drift with the wind');
 	assert.equal(wind.visible, true);
 	const drifted = clouds.rotation.y;
 	update({ gusts }, true);
 	assert.deepEqual(tips(), rest);
+	assert.deepEqual(flock(), flown, 'reduced motion holds the birds where they are');
 	assert.equal(wind.visible, false);
 	assert.equal(clouds.rotation.y, drifted);
 	update();
 	assert.deepEqual(tips(), rest);
+	assert.deepEqual(flock(), flown, 'and so does calm air');
 	assert.equal(clouds.rotation.y, drifted, 'calm air moves no cloud');
 });
 
@@ -294,6 +302,8 @@ test('slow frames thin the field and the trees before the plants, and what is bu
 	const { root, species, visualizer } = setup();
 	const field = root.getObjectByName('Field') as THREE.Mesh;
 	const landmarks = root.getObjectByName('Landmarks') as THREE.Mesh;
+	const birds = root.getObjectByName('Birds') as THREE.Mesh;
+	const everyBird = birds.geometry.drawRange.count;
 	const everything = landmarks.geometry.getAttribute('position').count;
 	const full = field.geometry.drawRange.count;
 	const slow = (seconds: number) => {
@@ -309,10 +319,12 @@ test('slow frames thin the field and the trees before the plants, and what is bu
 	assert.equal(species[0]!.count, counts.bass, 'every plant still drawn');
 	const halfTheTrees = landmarks.geometry.drawRange.count;
 	assert.ok(halfTheTrees < everything && halfTheTrees > everything * 0.3, 'about half the trees');
+	assert.ok(birds.geometry.drawRange.count < everyBird && birds.visible, 'and fewer birds');
 	slow(1.7);
 	assert.equal(field.visible, false);
 	slow(1.7);
 	const built = landmarks.geometry.drawRange.count;
 	assert.ok(built > 0 && built < halfTheTrees * 0.5, 'only what is built is left');
 	assert.equal(landmarks.visible, true);
+	assert.equal(birds.visible, false, 'nothing alive is drawn at the lowest step');
 });

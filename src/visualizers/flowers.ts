@@ -1,7 +1,7 @@
 import type * as Three from 'three';
 import { BED_RADIUS, FIELD_RADIUS, random } from '../garden/layout.ts';
 import { leanAt } from './field.ts';
-import { groundAt } from './terrain.ts';
+import { groundAt, inWater } from './terrain.ts';
 
 /**
  * Wild flowers in the meadow. They grow in patches of one kind, as they do in a real
@@ -13,7 +13,7 @@ import { groundAt } from './terrain.ts';
  * face and some their side. All flowers share one mesh.
  */
 
-const PATCHES = 30;
+const PATCHES = 44;
 const FLOWERS_PER_PATCH = 32;
 const FLOWERS = PATCHES * FLOWERS_PER_PATCH;
 const PETALS = 5;
@@ -69,6 +69,8 @@ function plant(THREE: typeof Three, seed: number) {
 		const radius = Math.hypot(x, z);
 		const least = BED_RADIUS + 0.4;
 		if (radius < least) { x *= least / radius; z *= least / radius; }
+		// Nor in the pond: one that would land there grows on the far side of its patch instead.
+		if (inWater(x, z)) { x = 2 * patch.x - x; z = 2 * patch.z - z; }
 		places.set([x, z, between(0, Math.PI * 2)], flower * 3);
 		const ground = groundAt(x, z);
 		const top = ground + between(0.55, 1.15);

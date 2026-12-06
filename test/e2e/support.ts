@@ -12,6 +12,9 @@ export interface Diagnostics {
 	/** Where each stem stands on the ground: x and z. */
 	places: [number, number][];
 	values: { bends: number[]; gusts: number[]; daylight: number; glow: number; windRadians: number };
+	features: { rms: number; bass: number; mid: number; high: number };
+	/** The host's labelled clocks; times are null until the audio context exists. */
+	clocks: { ready: boolean; contextState: string; trackTimeSeconds: number; contextTimeSeconds: number | null; presentationContextSeconds: number | null; presentationMode: string };
 }
 
 export const diagnostic = (page: Page): Promise<Diagnostics> =>

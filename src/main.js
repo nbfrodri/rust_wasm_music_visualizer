@@ -28,6 +28,8 @@ const DEFAULT_WIND = '0';
 // `bends` is replaced by the simulation's own array once the kernel has loaded.
 const values = { bends: new Float32Array(STEMS.length), gusts: new Float32Array(0), daylight: 0, glow: 0, windRadians: 0 };
 let lastFrame = performance.now();
+/** Last display delta (seconds) — feeds clockSnapshot. */
+let lastDisplayDelta = 0;
 let motionTime = 0;
 let frameCount = 0, fpsStart = lastFrame, lastReadout = 0, fps = 0, frameId;
 let cameraAngle = 24 * Math.PI / 180;
@@ -43,6 +45,7 @@ const CAMERA_TARGET_HEIGHT = 0.35;
 function clearHistory() { smoothed = silence(); rhythm.reset(); simulation?.reset(); values.daylight = 0; values.glow = 0; Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
 const transport = new AudioTransport({
   fixtureUrl: `${import.meta.env.BASE_URL}audio/fixture-tone.wav`,
+  musicUrl: `${import.meta.env.BASE_URL}audio/meadow-dance.wav`,
   onChange: renderTransport,
   onDiscontinuity: clearHistory,
 });
@@ -141,6 +144,7 @@ listen($('play'), 'click', () => void transport.toggle());
 listen($('stage-play'), 'click', () => void transport.toggle());
 listen($('file'), 'change', () => { transport.loadFile($('file').files?.[0]); $('file').value = ''; });
 listen($('fixture'), 'click', () => transport.useFixture());
+listen($('music'), 'click', () => transport.useMusic());
 listen($('seek'), 'input', () => transport.seek(Number($('seek').value)));
 listen($('gain'), 'input', () => transport.setGain(Number($('gain').value)));
 listen($('loop'), 'change', () => transport.setLoop($('loop').checked));
@@ -243,8 +247,10 @@ async function loadKernel() {
 function animate(now) {
   if (disposed) return;
   frameId = requestAnimationFrame(animate);
+  // rAF owns drawing cadence only — never schedule sound from this clock.
   const delta = clamp((now - lastFrame) / 1000, 0, 0.1);
   lastFrame = now;
+  lastDisplayDelta = delta;
   motionTime += delta;
   if (document.hidden || contextLost) return;
   const time = transport.audio.currentTime || 0;
@@ -278,6 +284,10 @@ function animate(now) {
       $(`${name}-output`).textContent = `${Math.round(features[name] * 100)}%`;
     }
     $('bpm-output').textContent = features.bpm ? `${features.bpm} BPM` : '— BPM';
+    const clocks = transport.clocks(now, delta);
+    $('clock-readout').textContent = clocks.ready
+      ? `Clocks · track ${clocks.trackTimeSeconds.toFixed(2)}s · context ${clocks.contextTimeSeconds.toFixed(2)}s · present ${clocks.presentationContextSeconds.toFixed(2)}s (${clocks.presentationMode}) · Δ ${clocks.displayDeltaSeconds.toFixed(3)}s`
+      : 'Clocks: AudioContext starts on Play';
     lastReadout = now;
   }
 }
@@ -306,6 +316,7 @@ if (new URLSearchParams(location.search).has('test')) {
     reducedMotion: $('motion').checked, camera: camera.position.toArray(),
     drawCalls: renderer?.info.render.calls, geometries: renderer?.info.memory.geometries, fps,
     contextState: transport.context?.state, graphGain: transport.volume?.gain.value,
+    clocks: transport.clocks(performance.now(), lastDisplayDelta),
   });
 }
 resize();
