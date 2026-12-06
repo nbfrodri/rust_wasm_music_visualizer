@@ -210,11 +210,12 @@ function createSmoke(THREE: typeof Three, chimneys: readonly Chimney[], between:
 	};
 }
 
-export function createLife(THREE: typeof Three, seed: number, chimneys: readonly Chimney[]): Life {
-	const next = random(seed);
-	const between = (min: number, max: number) => min + (max - min) * next();
-
-	// Birds. Each has a place in its flock: behind the leader, to one side and a little up or down.
+/**
+ * The flocks, as one mesh. Each bird has a place in its flock: behind the leader, to one
+ * side and a little up or down. `fly` carries every flock round its circle and beats its
+ * wings, both by the strength of the wind where the flock is.
+ */
+function createBirds(THREE: typeof Three, between: (min: number, max: number) => number) {
 	const feather = new THREE.Color('#2f3138');
 	const birds = createWinged(THREE, 'Birds', Array.from({ length: BIRDS }, () => feather.clone().offsetHSL(0, 0, between(-0.03, 0.03))));
 	const formation = new Float32Array(BIRDS * 4);
@@ -230,8 +231,38 @@ export function createLife(THREE: typeof Three, seed: number, chimneys: readonly
 	/** How far round its circle each flock is, in radians, and where its wing beat is. */
 	const round = FLOCKS.map(() => between(0, Math.PI * 2));
 	const beat = FLOCKS.map(() => 0);
+	return {
+		...birds,
+		fly(strengthOver: (x: number, z: number) => number, delta: number) {
+		let one = 0;
+		FLOCKS.forEach((flock, f) => {
+			const strength = strengthOver(flock.x, flock.z);
+			round[f]! += (strength * flock.speed * delta) / flock.radius;
+			beat[f]! += strength * BEATS * Math.PI * 2 * delta;
+			const effort = Math.min(1, strength / BEATS_FULLY_AT);
+			const way = Math.sign(flock.speed);
+			for (let member = 0; member < flock.birds; member++, one++) {
+				const [back, aside, up, size] = [formation[one * 4]!, formation[one * 4 + 1]!, formation[one * 4 + 2]!, formation[one * 4 + 3]!];
+				const radius = flock.radius + aside;
+				// Behind the leader means less far round the circle.
+				const angle = round[f]! - (way * back) / flock.radius;
+				const x = flock.x + Math.cos(angle) * radius;
+				const z = flock.z + Math.sin(angle) * radius;
+				const flap = Math.sin(beat[f]! + member * 0.9) * 0.4 * size * effort;
+				pose(birds.positions, one * NUMBERS, x, GROUND_Y + flock.height + up, z, -Math.sin(angle) * way, Math.cos(angle) * way, 0.34 * size, 0.62 * size, flap);
+			}
+		});
+		birds.position.needsUpdate = true;
+		},
+	};
+}
 
-	// Butterflies. Each has a flower it sits on: x, height, z, then which way it faces and three phases of its own.
+/**
+ * The butterflies, as one mesh. `flutter` lifts each off its flower when the wind reaches
+ * it, lets it wander near by, and sets it down again when the wind drops.
+ */
+function createButterflies(THREE: typeof Three, next: () => number, between: (min: number, max: number) => number) {
+	/** The flower each sits on: x, height, z, then which way it faces and three phases of its own. */
 	const homes = new Float32Array(BUTTERFLIES * 7);
 	const sizes = new Float32Array(BUTTERFLIES);
 	const colour = new THREE.Color();
@@ -246,7 +277,38 @@ export function createLife(THREE: typeof Three, seed: number, chimneys: readonly
 	}));
 	/** How far along its wandering each butterfly is. It only grows in wind. */
 	const wandered = new Float32Array(BUTTERFLIES);
+	return {
+		...butterflies,
+		flutter(strengthOver: (x: number, z: number) => number, delta: number) {
+		for (let one = 0; one < BUTTERFLIES; one++) {
+			const [homeX, homeY, homeZ, facing, a, b, c] = [
+				homes[one * 7]!, homes[one * 7 + 1]!, homes[one * 7 + 2]!, homes[one * 7 + 3]!, homes[one * 7 + 4]!, homes[one * 7 + 5]!, homes[one * 7 + 6]!,
+			];
+			const strength = strengthOver(homeX, homeZ);
+			wandered[one]! += strength * delta * (1.6 + (one % 5) * 0.25);
+			const far = wandered[one]!;
+			/** 0 on its flower, 1 fully in the air. */
+			const flying = Math.min(1, strength / RISES_AT);
+			const x = homeX + flying * Math.sin(far + a) * WANDER;
+			const y = homeY + flying * (HOVER_LOW + (HOVER_HIGH - HOVER_LOW) * (0.5 + 0.5 * Math.sin(far * 1.7 + b)));
+			const z = homeZ + flying * Math.sin(far * 1.3 + c) * WANDER;
+			const heading = facing + far * 0.9;
+			// Folded on the flower; in the air the wings open and beat.
+			const fold = FOLDED + flying * (0.25 + 0.85 * Math.sin(far * 14 + a) - FOLDED);
+			const wing = sizes[one]!;
+			pose(butterflies.positions, one * NUMBERS, x, y, z, Math.cos(heading), Math.sin(heading), wing * 0.8, wing * Math.cos(fold), wing * Math.sin(fold));
+		}
+		butterflies.position.needsUpdate = true;
+		},
+	};
+}
 
+export function createLife(THREE: typeof Three, seed: number, chimneys: readonly Chimney[]): Life {
+	const next = random(seed);
+	const between = (min: number, max: number) => min + (max - min) * next();
+
+	const birds = createBirds(THREE, between);
+	const butterflies = createButterflies(THREE, next, between);
 	const smoke = createSmoke(THREE, chimneys, between);
 
 	const group = new THREE.Group();
@@ -264,46 +326,8 @@ export function createLife(THREE: typeof Three, seed: number, chimneys: readonly
 			const windZ = Math.sin(windRadians);
 			const strengthOver = (x: number, z: number) => (still ? 0 : strengthAt(gusts, distanceAlongWind(x, z, windRadians)));
 
-			let one = 0;
-			FLOCKS.forEach((flock, f) => {
-				const strength = strengthOver(flock.x, flock.z);
-				round[f]! += (strength * flock.speed * delta) / flock.radius;
-				beat[f]! += strength * BEATS * Math.PI * 2 * delta;
-				const effort = Math.min(1, strength / BEATS_FULLY_AT);
-				const way = Math.sign(flock.speed);
-				for (let member = 0; member < flock.birds; member++, one++) {
-					const [back, aside, up, size] = [formation[one * 4]!, formation[one * 4 + 1]!, formation[one * 4 + 2]!, formation[one * 4 + 3]!];
-					const radius = flock.radius + aside;
-					// Behind the leader means less far round the circle.
-					const angle = round[f]! - (way * back) / flock.radius;
-					const x = flock.x + Math.cos(angle) * radius;
-					const z = flock.z + Math.sin(angle) * radius;
-					const flap = Math.sin(beat[f]! + member * 0.9) * 0.4 * size * effort;
-					pose(birds.positions, one * NUMBERS, x, GROUND_Y + flock.height + up, z, -Math.sin(angle) * way, Math.cos(angle) * way, 0.34 * size, 0.62 * size, flap);
-				}
-			});
-			birds.position.needsUpdate = true;
-
-			for (one = 0; one < BUTTERFLIES; one++) {
-				const [homeX, homeY, homeZ, facing, a, b, c] = [
-					homes[one * 7]!, homes[one * 7 + 1]!, homes[one * 7 + 2]!, homes[one * 7 + 3]!, homes[one * 7 + 4]!, homes[one * 7 + 5]!, homes[one * 7 + 6]!,
-				];
-				const strength = strengthOver(homeX, homeZ);
-				wandered[one]! += strength * delta * (1.6 + (one % 5) * 0.25);
-				const far = wandered[one]!;
-				/** 0 on its flower, 1 fully in the air. */
-				const flying = Math.min(1, strength / RISES_AT);
-				const x = homeX + flying * Math.sin(far + a) * WANDER;
-				const y = homeY + flying * (HOVER_LOW + (HOVER_HIGH - HOVER_LOW) * (0.5 + 0.5 * Math.sin(far * 1.7 + b)));
-				const z = homeZ + flying * Math.sin(far * 1.3 + c) * WANDER;
-				const heading = facing + far * 0.9;
-				// Folded on the flower; in the air the wings open and beat.
-				const fold = FOLDED + flying * (0.25 + 0.85 * Math.sin(far * 14 + a) - FOLDED);
-				const wing = sizes[one]!;
-				pose(butterflies.positions, one * NUMBERS, x, y, z, Math.cos(heading), Math.sin(heading), wing * 0.8, wing * Math.cos(fold), wing * Math.sin(fold));
-			}
-			butterflies.position.needsUpdate = true;
-
+			birds.fly(strengthOver, delta);
+			butterflies.flutter(strengthOver, delta);
 			smoke.bend(strengthOver, windX, windZ, seconds);
 		},
 		thin(part) {
