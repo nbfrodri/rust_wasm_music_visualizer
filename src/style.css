@@ -72,6 +72,7 @@ meter::-moz-meter-bar { background: var(--mint); }
 .readings output { min-width: 4ch; text-align: right; }
 .bpm-readout { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--muted); }
 .bpm-readout output { color: var(--mint); font-size: 1.05rem; }
+.clock-readout { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .help { padding: 32px 20px; max-width: 1000px; }
 .help p { max-width: 75ch; margin-top: 16px; color: var(--muted); }
 .shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 24px 0; }

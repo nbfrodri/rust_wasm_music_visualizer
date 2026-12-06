@@ -1,18 +1,26 @@
+import { audioClockSnapshot } from './clocks.js';
 import { clamp, extractFeatures, silence } from './features.js';
 
+/** The garden's own music; the host's test tone stays available beside it. */
+const MUSIC_NAME = 'Meadow dance';
+
 // One owner, one HTMLAudioElement, one graph. Replacing a file changes only src.
+// Design: schedule / automate on AudioContext.currentTime; never treat setTimeout
+// or rAF as the audio clock (Vibrasolids / First Light + Web Audio monographs).
 export class AudioTransport {
-  constructor({ fixtureUrl, onChange = () => {}, onDiscontinuity = () => {} }) {
+  constructor({ fixtureUrl, musicUrl, onChange = () => {}, onDiscontinuity = () => {} }) {
     this.audio = new Audio();
     this.audio.preload = 'metadata';
     this.fixtureUrl = fixtureUrl;
+    this.musicUrl = musicUrl;
     this.onChange = onChange;
     this.onDiscontinuity = onDiscontinuity;
     this.gain = 0.7;
     this.muted = false;
     this.state = 'ready';
-    this.name = 'Studio test tone';
-    this.message = 'Test tone ready. Choose a local track or press Play.';
+    // With music of our own, that is what Play starts with; without it, the test tone as before.
+    this.name = musicUrl ? MUSIC_NAME : 'Studio test tone';
+    this.message = `${musicUrl ? MUSIC_NAME : 'Test tone'} ready. Choose a local track or press Play.`;
     this.pending = false;
     this.generation = 0;
     this.events = new AbortController();
@@ -31,7 +39,7 @@ export class AudioTransport {
       this.notify();
     });
     listen('seeking', () => this.onDiscontinuity());
-    this.audio.src = fixtureUrl;
+    this.audio.src = musicUrl ?? fixtureUrl;
   }
 
   notify() { if (!this.disposed) this.onChange(this); }
@@ -113,15 +121,27 @@ export class AudioTransport {
   }
 
   useFixture() { this.replace(this.fixtureUrl, 'Studio test tone'); }
+  useMusic() { if (this.musicUrl) this.replace(this.musicUrl, MUSIC_NAME); }
   setLoop(value) { this.audio.loop = Boolean(value); this.notify(); }
   setGain(value) { this.gain = clamp(value); this.applyGain(); }
   setMuted(value) { this.muted = Boolean(value); this.applyGain(); }
   applyGain() {
     if (this.volume) {
-      // A short ramp avoids clicks when dragging gain or toggling mute.
+      // AudioParam automation on the audio clock — not instant .value assignment —
+      // so mute/gain changes do not click (Reiss: automation is a function of currentTime).
       this.volume.gain.setTargetAtTime(this.muted ? 0 : this.gain, this.context.currentTime, 0.02);
     }
     this.notify();
+  }
+
+  /** Labelled clocks for diagnostics / L4 — never conflate track, context, and display. */
+  clocks(displayNowMs = performance.now(), displayDeltaSeconds = 0) {
+    return audioClockSnapshot({
+      context: this.context,
+      trackSeconds: this.audio.currentTime,
+      displayNowMs,
+      displayDeltaSeconds,
+    });
   }
   seek(seconds) {
     if (!this.duration) return;
@@ -143,6 +163,8 @@ export class AudioTransport {
     this.onDiscontinuity();
   }
   features() {
+    // Analyser snapshots are display-timed (called from rAF). Useful Measured
+    // features for sculpture — not sample-accurate sync with the DAC.
     if (!this.analyser || !this.playing || this.audio.seeking || this.muted || this.gain === 0 || this.context.state !== 'running') return silence();
     this.analyser.getFloatTimeDomainData(this.waveform);
     this.analyser.getFloatFrequencyData(this.spectrum);
