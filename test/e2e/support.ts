@@ -9,7 +9,9 @@ export interface Diagnostics {
 	quality: number;
 	resilience: number;
 	stems: string[];
-	values: { bends: number[]; daylight: number; glow: number; windRadians: number };
+	/** Where each stem stands on the ground: x and z. */
+	places: [number, number][];
+	values: { bends: number[]; gusts: number[]; daylight: number; glow: number; windRadians: number };
 }
 
 export const diagnostic = (page: Page): Promise<Diagnostics> =>

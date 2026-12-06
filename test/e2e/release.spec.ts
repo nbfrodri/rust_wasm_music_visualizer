@@ -132,6 +132,13 @@ test('losing and restoring the graphics context, and replacing the track, leave 
 	});
 	await expect(page.locator('#render-error')).toBeVisible();
 	await expect(page.locator('#render-error')).toBeHidden();
+	await page.locator('#play').click();
+	await expect.poll(async () => (await diagnostic(page)).playing).toBe(true);
+	// A new context holds only what has been drawn since. On a slow machine the garden has
+	// stopped drawing part of the scene by now, so there can be fewer geometries, never more.
+	const restored = (await diagnostic(page)).geometries;
+	expect(restored).toBeGreaterThan(0);
+	expect(restored).toBeLessThanOrEqual(before);
 	for (let i = 0; i < 3; i++) {
 		await page.locator('#file').setInputFiles(threeRegisters());
 		await page.locator('#play').click();
@@ -139,7 +146,7 @@ test('losing and restoring the graphics context, and replacing the track, leave 
 	}
 	await page.locator('#play').click();
 	await expect.poll(async () => (await diagnostic(page)).values.bends[0]).toBeGreaterThan(0.1);
-	expect((await diagnostic(page)).geometries).toBe(before);
+	expect((await diagnostic(page)).geometries).toBe(restored);
 });
 
 test('the stage is redrawn in the same frame it is resized, so it never shows empty', async ({ page }) => {

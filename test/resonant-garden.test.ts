@@ -237,3 +237,82 @@ test('dispose frees each resource once, empties the scene and is safe to repeat'
 	update({ bends: new Float32Array(stems.length).fill(1) });
 	assert.equal(scene.children.length, 0);
 });
+
+test('the garden borrows the scene fog for its haze and gives it back', () => {
+	const scene = new THREE.Scene();
+	const own = new THREE.Fog('#000000', 1, 2);
+	scene.fog = own;
+	const visualizer = createVisualizer({ scene, THREE, features, options: { stems } });
+	assert.notEqual(scene.fog, own);
+	assert.ok(scene.fog instanceof THREE.Fog && scene.fog.far > 50, 'haze reaches the horizon');
+	visualizer.dispose();
+	assert.equal(scene.fog, own);
+});
+
+test('the sun is the key light: it shines from where the sun stands', () => {
+	const { root, key } = setup();
+	const sun = root.getObjectByName('Sun')!;
+	assert.ok(key.position.clone().normalize().distanceTo(sun.position.clone().normalize()) < 1e-6);
+});
+
+test('wind reaches the field and the streaks; without it, and under reduced motion, they rest', () => {
+	const { root, update } = setup();
+	const field = root.getObjectByName('Field') as THREE.Mesh;
+	const wind = root.getObjectByName('Wind') as THREE.LineSegments;
+	const clouds = root.getObjectByName('Clouds')!;
+	const tips = () => [...(field.geometry.getAttribute('position').array as Float32Array)];
+	update();
+	const rest = tips();
+	const turned = clouds.rotation.y;
+	const gusts = new Float32Array(32).fill(1);
+	update({ gusts });
+	assert.notDeepEqual(tips(), rest);
+	assert.ok(clouds.rotation.y > turned, 'clouds drift with the wind');
+	assert.equal(wind.visible, true);
+	const drifted = clouds.rotation.y;
+	update({ gusts }, true);
+	assert.deepEqual(tips(), rest);
+	assert.equal(wind.visible, false);
+	assert.equal(clouds.rotation.y, drifted);
+	update();
+	assert.deepEqual(tips(), rest);
+	assert.equal(clouds.rotation.y, drifted, 'calm air moves no cloud');
+});
+
+test('the level brightens the sky and the haze together', () => {
+	const { scene, root, update } = setup();
+	const sky = (root.getObjectByName('Sky') as THREE.Mesh).material as THREE.MeshBasicMaterial;
+	update({ daylight: 0 });
+	const dim = { sky: sky.color.r, haze: (scene.fog as THREE.Fog).color.r };
+	update({ daylight: 1 });
+	const bright = { sky: sky.color.r, haze: (scene.fog as THREE.Fog).color.r };
+	assert.ok(bright.sky > dim.sky && bright.haze > dim.haze);
+	assert.ok(Math.abs(bright.sky / dim.sky - bright.haze / dim.haze) < 1e-5, 'by the same share');
+});
+
+test('slow frames thin the field and the trees before the plants, and what is built stays', () => {
+	const { root, species, visualizer } = setup();
+	const field = root.getObjectByName('Field') as THREE.Mesh;
+	const landmarks = root.getObjectByName('Landmarks') as THREE.Mesh;
+	const everything = landmarks.geometry.getAttribute('position').count;
+	const full = field.geometry.drawRange.count;
+	const slow = (seconds: number) => {
+		for (let elapsed = 0; elapsed < seconds; elapsed += 0.1) {
+			visualizer.update({
+				values: { bends: new Float32Array(stems.length), daylight: 0, glow: 0, windRadians: 0 },
+				time: 0, delta: 0.1, reducedMotion: false,
+			});
+		}
+	};
+	slow(1.7);
+	assert.ok(field.geometry.drawRange.count < full && field.geometry.drawRange.count > 0, 'half the field');
+	assert.equal(species[0]!.count, counts.bass, 'every plant still drawn');
+	const halfTheTrees = landmarks.geometry.drawRange.count;
+	assert.ok(halfTheTrees < everything && halfTheTrees > everything * 0.3, 'about half the trees');
+	slow(1.7);
+	assert.equal(field.visible, false);
+	slow(1.7);
+	const built = landmarks.geometry.drawRange.count;
+	assert.ok(built > 0 && built < halfTheTrees * 0.5, 'only what is built is left');
+	assert.equal(landmarks.visible, true);
+});

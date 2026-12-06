@@ -2,7 +2,7 @@
 
 **Resonant Garden**: an audiovisual instrument where local audio bends a bed of plants in a depth-tested 3D scene, through Web Audio → Rust/WebAssembly → Three.js. Built for the UDIT "Make Sound Visible" challenge.
 
-> Status: A3 release. A garden of 160 plants in three species bends through the Rust kernel and settles in silence, with Resilience and Wind direction controls. Tested, measured and credited; the evidence is in [A1](docs/evidence/a1.md), [A2](docs/evidence/a2.md) and [A3](docs/evidence/a3.md), and the plan in the [general plan](docs/roadmap.md).
+> Status: A3 release (`v1.0.0`), since given a setting. A garden of 160 plants in three species bends through the Rust kernel and settles in silence, with Resilience and Wind direction controls. The sound crosses it as wind, and it stands in a meadow of grass and flowers in a fantasy medieval country. Tested, measured and credited; the evidence is in [A1](docs/evidence/a1.md), [A2](docs/evidence/a2.md), [A3](docs/evidence/a3.md) and [the setting](docs/evidence/setting.md), and the plan in the [general plan](docs/roadmap.md).
 >
 > Live: <https://nbfrodri.github.io/rust_wasm_music_visualizer/>, published from `main` by CI.
 
@@ -23,7 +23,7 @@ Open the URL Vite prints. The Wasm kernel is built automatically before the dev 
 ```sh
 pnpm exec playwright install chromium   # once
 pnpm run check   # rustfmt, clippy, oxlint, type check
-pnpm test        # Rust, unit, Wasm ABI and Chromium tests (about four minutes; needs port 4173 free)
+pnpm test        # Rust, unit, Wasm ABI and Chromium tests (about seven minutes; needs port 4173 free)
 pnpm run build
 ```
 

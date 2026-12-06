@@ -22,6 +22,11 @@ export interface Species {
 
 /** Stems are planted inside this radius; the ground disc is larger. */
 export const BED_RADIUS = 3.1;
+/** The field around the bed reaches this far from the centre. Designed. */
+export const FIELD_RADIUS = 22;
+/** Height of the ground in the scene, and the radius of the bed's own patch of it. */
+export const GROUND_Y = -1.15;
+export const GROUND_RADIUS = 4.2;
 
 /**
  * All values Designed. The camera looks from +z, so reeds stand at the back and
@@ -39,7 +44,7 @@ export const DEFAULT_COUNTS: Readonly<Record<Band, number>> = { bass: 40, mid: 6
 const ORDER: readonly Band[] = ['bass', 'mid', 'high'];
 
 /** Small seeded generator (mulberry32): the same seed gives the same numbers in 0..1. */
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
 	let state = seed >>> 0;
 	return () => {
 		state = (state + 0x6d2b79f5) >>> 0;
