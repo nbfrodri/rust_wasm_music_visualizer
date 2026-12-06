@@ -1,9 +1,9 @@
 # Handoff: a fuller, livelier country, its own music, and the host's clocks
 
-- **Status:** in progress (built and unit-tested; browser suite and pull request pending)
-- **Last updated:** 2026-12-06 19:05
+- **Status:** in progress (pull request #7 open, CI running; waiting for the owner to look, listen and decide on merging)
+- **Last updated:** 2026-12-06 19:53
 - **Tool:** Claude Code
-- **Branch:** `feat/living-country` (local only, not pushed; from `main` at `fc84e43`)
+- **Branch:** `feat/living-country` (pushed, pull request #7; from `main` at `fc84e43`)
 - **Plan / issue:** none. Three requests by the owner on 2026-12-06, to be finished before the delivery in [the other handoff](2026-12-06-upstream-integration.md).
 
 ## Goal
@@ -32,15 +32,17 @@ Built, with unit tests, on this branch:
 
 ## Next
 
-1. Full browser suite, pull request, CI; ask the owner before merging and tagging.
-2. The owner looks at the scene and listens to the music: nobody has heard it, the tool checked it with a spectrogram and level measurements only.
-3. Then the delivery in [the other handoff](2026-12-06-upstream-integration.md), from the new tag.
+1. CI on pull request #7. The whole browser suite passed locally except the first form of the music test, which was rewritten and passed alone; CI is its first whole run.
+2. The owner looks at the scene and listens to the music (`pnpm run dev`): nobody has heard it, the tool checked it with measurements only. The music was made louder once already, because the first version barely moved the garden; see the evidence.
+3. Ask the owner before merging and before tagging (proposed: `v1.2.0`).
+4. Then the delivery in [the other handoff](2026-12-06-upstream-integration.md), from the new tag.
 
 ## Open questions and known limits
 
 - Without a GPU the scene already runs at about 13 frames a second; more things always drawn would lower it further.
 - `test/e2e/instrument.spec.js`, "lower resilience makes the garden sway longer": failed once under load and passed alone (see the other handoff). It measures in wall-clock time; measuring in `motionTime` would make it independent of load.
-- `pnpm` does not start in the assistant's shell (mise shim without a version); commands run as `mise x pnpm@12.22.0 -- pnpm …`.
+- `playwright test music` runs every spec, because the folder's name contains "music": give the file's path.
+- An aislop warning on `src/audio.js` (a narrative comment) is the professor's own comment, copied with the clocks; it stays as written.
 
 ## How to verify
 
