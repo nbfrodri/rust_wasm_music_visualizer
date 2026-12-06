@@ -152,7 +152,7 @@ So the piece keeps every species between a fifth and two fifths of its full lean
 
 `test/e2e/music.spec.ts` plays it in the browser and notes on every frame how far the plants of each register have bent: within 20 s the reeds by more than 0.15, the grasses and the stalks by more than 0.1. The test tone is one click away and the music one click back. The first form of this test asked for readings above thresholds chosen without measuring, and failed on them twice; the thresholds were wrong, not the page.
 
-**Nobody has listened to it.** The tool that wrote the tune cannot hear; whether it sounds like music, and like the country it plays in, is for the student to judge.
+The tool that wrote the tune cannot hear. The student listened to it in the browser on 2026-12-06 and accepted it ("está bien"); nobody else has judged it.
 
 ### The host's clocks
 
@@ -171,5 +171,5 @@ For `v1.1.0`: `pnpm run check`; unit tests, 104 passing (45 before); the browser
 - The tail lengths of A2 were not measured again with the travelling wind.
 - No memory profile. Nothing is allocated per frame by reading the code, not by measurement.
 - No screen reader, as before. The stage is decoration to assistive technology; the setting adds no control and no text, and the axe scan still passes.
-- The only music played is the generated piece, and only by the tool, which measured it and did not hear it. No recorded music was played.
-- The fuller country was looked at only in the tool's own screenshots, from four sides. Nobody has orbited it, and the student had not seen it when this was written.
+- The only music the tool played is the generated piece, which it measured and could not hear. No recorded music was played in any measurement.
+- The fuller country was measured and photographed by the tool only from four sides. The student looked at it in the browser on 2026-12-06 and accepted it; no one else has.

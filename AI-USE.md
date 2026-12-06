@@ -1,6 +1,6 @@
 # AI-use declaration
 
-Work in progress. Entries marked TODO are for the student to fill in from what they actually ran and checked; they must not be written by a tool.
+The Verification answers are mine. On 2026-12-06 the tool asked me each of the four questions, I answered, and it wrote my answers down here in English; it did not choose them.
 
 ## Tools and dates
 - Tool/model: Claude Code (Anthropic), models Claude Opus 5.5 and Claude Fable 5.2.
@@ -14,10 +14,10 @@ Work in progress. Entries marked TODO are for the student to fill in from what t
 - Files and sections affected: `README.md`, `AGENTS.md`, `docs/concept.md`, `docs/architecture.md`, `docs/roadmap.md`, `docs/plans/` (four phase plans), `docs/references.md`, `docs/adr/0001`–`0004`, `.editorconfig`, `.gitignore`, and the pre-filled parts of this file. The tool also created the GitHub repository and the commits.
 
 ## Verification
-- Tests and commands I ran: TODO.
-- Behaviours I checked in the browser: TODO.
-- One suggestion I rejected and why: TODO.
-- One limitation or uncertainty that remains: TODO. Known so far: the design numbers in `docs/concept.md` are untested.
+- Tests and commands I ran: `pnpm run dev`, `pnpm test` (or one of its suites) and `pnpm run check`, in my own terminal. The measurements and the runs recorded in `docs/evidence/` were made by the tool, as each of those files says.
+- Behaviours I checked in the browser: the scene and the country around it; sound bending the plants and the garden settling when it stops; the controls; and the built-in music, which I listened to.
+- One suggestion I rejected and why: the setting as the tool first built it. I sent it back three times: it looked empty, so I asked for more plants and a fantasy medieval background; the ground was flat, so I asked for relief, flowers and other things that move; and the models were too low-poly, so I asked for more detail.
+- One limitation or uncertainty that remains: I did not write the code; the tool wrote all of it. I can explain the architecture, the mapping from sound to movement and how the page behaves when something fails, but not every line in the same detail.
 
 ## Authorship statement
 I can explain the architecture, the feature-to-visual mapping, the main interaction path,

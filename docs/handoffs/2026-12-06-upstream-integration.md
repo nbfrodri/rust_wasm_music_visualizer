@@ -70,9 +70,9 @@ When the owner says to deliver:
 
 ## Before any pull request there: the owner's own parts
 
-- `AI-USE.md`, Verification: four entries are still TODO (commands run, behaviours checked in the browser, one suggestion rejected and why, one remaining limitation). Then remove the "Work in progress" line.
-- `docs/evidence/a1.md`, "Still to do by the student".
-- The two questions for the professor in `docs/roadmap.md`.
+- `AI-USE.md`, Verification: done on 2026-12-06. The owner answered the tool's four questions and the tool wrote the answers down; the file says so.
+- `docs/evidence/a1.md`, the student's part: done except one line, what a pause on a loud passage of a track the owner knows looks like. The trace of one bass value there was written by the tool and is labelled as such; the owner should be able to give it in their own words at the defence.
+- The two questions for the professor in `docs/roadmap.md` (the class's benchmark track; a tagged starter commit): neither blocks the delivery. Put both in the pull request's text, so the professor answers them there.
 
 ## Not verified
 
