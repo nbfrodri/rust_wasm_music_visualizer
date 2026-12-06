@@ -26,7 +26,7 @@ const STEMS = createLayout(2026);
 const DEFAULT_RESILIENCE = '0.25';
 const DEFAULT_WIND = '0';
 // `bends` is replaced by the simulation's own array once the kernel has loaded.
-const values = { bends: new Float32Array(STEMS.length), daylight: 0, glow: 0, windRadians: 0 };
+const values = { bends: new Float32Array(STEMS.length), gusts: new Float32Array(0), daylight: 0, glow: 0, windRadians: 0 };
 let lastFrame = performance.now();
 let motionTime = 0;
 let frameCount = 0, fpsStart = lastFrame, lastReadout = 0, fps = 0, frameId;
@@ -34,7 +34,11 @@ let cameraAngle = 24 * Math.PI / 180;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#090f10');
 scene.fog = new THREE.Fog('#090f10', 12, 28);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
+// Far enough to see the garden's sky, which is the farthest thing in the scene.
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 130);
+// Designed: the camera stands just above the reeds and looks across the bed, so the field and sky fill the view.
+const CAMERA_HEIGHT = 1.45;
+const CAMERA_TARGET_HEIGHT = 0.35;
 
 function clearHistory() { smoothed = silence(); rhythm.reset(); simulation?.reset(); values.daylight = 0; values.glow = 0; Object.assign(features, silence(), { bpm: 0, beatPulse: 0 }); }
 const transport = new AudioTransport({
@@ -67,15 +71,15 @@ function centerCamera() {
   cameraAngle = 24 * Math.PI / 180;
   $('angle').value = '24';
   $('angle-output').textContent = '24°';
-  if (orbit) orbit.target.set(0, 0.1, 0);
+  if (orbit) orbit.target.set(0, CAMERA_TARGET_HEIGHT, 0);
   placeCamera(0);
   orbit?.update();
 }
 function placeCamera(offset) {
   const distance = camera.aspect < 0.9 ? 10.5 : 8.3;
   const angle = cameraAngle + offset;
-  camera.position.set(Math.sin(angle) * distance, 3.25, Math.cos(angle) * distance);
-  camera.lookAt(0, 0.1, 0);
+  camera.position.set(Math.sin(angle) * distance, CAMERA_HEIGHT, Math.cos(angle) * distance);
+  camera.lookAt(0, CAMERA_TARGET_HEIGHT, 0);
 }
 function resize() {
   if (!renderer || disposed) return;
@@ -229,6 +233,7 @@ async function loadKernel() {
     kernel = loaded;
     simulation = createSimulation(kernel, STEMS);
     values.bends = simulation.bends;
+    values.gusts = simulation.gusts;
   } catch (error) {
     fatalError = `Rust/Wasm could not load (${error.message}). Run pnpm run build, serve over HTTP, and reload.`;
   }
@@ -251,7 +256,7 @@ function animate(now) {
     // The module receives only smoothed normalized features and bounded visual values.
     Object.assign(features, smoothed);
     // The springs are themselves the smoothing for motion, so they read the raw features.
-    simulation.step(raw, delta, Number($('resilience').value));
+    simulation.step(raw, delta, Number($('resilience').value), values.windRadians);
     values.daylight = smoothed.rms;
     values.glow = smoothed.high;
   }
@@ -295,8 +300,8 @@ if (new URLSearchParams(location.search).has('test')) {
   window.orreryTest = () => ({
     ready: Boolean(kernel && renderer), state: transport.state, playing: transport.playing,
     time: transport.audio.currentTime, motionTime, duration: transport.duration, gain: transport.gain,
-    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight, glow: values.glow, windRadians: values.windRadians },
-    resilience: Number($('resilience').value), stems: STEMS.map((stem) => stem.band),
+    loop: transport.audio.loop, muted: transport.muted, features: { ...features }, values: { bends: Array.from(values.bends), daylight: values.daylight, glow: values.glow, windRadians: values.windRadians, gusts: Array.from(values.gusts) },
+    resilience: Number($('resilience').value), stems: STEMS.map((stem) => stem.band), places: STEMS.map((stem) => [stem.x, stem.z]),
     quality: scene.getObjectByName('Resonant Garden')?.userData.quality,
     reducedMotion: $('motion').checked, camera: camera.position.toArray(),
     drawCalls: renderer?.info.render.calls, geometries: renderer?.info.memory.geometries, fps,

@@ -1,7 +1,9 @@
 import type * as Three from 'three';
-import type { PlantedStem } from '../garden/layout.ts';
+import { GROUND_RADIUS, GROUND_Y, type PlantedStem } from '../garden/layout.ts';
 import type { Band, Features } from '../garden/simulation.ts';
+import { SUN_DIRECTION } from './backdrop.ts';
 import { budGeometry, grassGeometry, reedGeometry, stalkGeometry } from './plants.ts';
+import { createSurroundings } from './surroundings.ts';
 
 /** What the host hands the garden each frame. No audio or DOM reaches this module. */
 export interface GardenValues {
@@ -11,8 +13,10 @@ export interface GardenValues {
 	daylight: number;
 	/** Smoothed high-band level in 0..1; lights the tips of the stalks. */
 	glow: number;
-	/** Direction the stems lean toward, as an angle in the ground plane. 0 is +x. */
+	/** Direction the wind blows and the stems lean toward, as an angle in the ground plane. 0 is +x. */
 	windRadians: number;
+	/** Strength of the wind along its path, from the simulation. Left out, the air is calm. */
+	gusts?: ArrayLike<number>;
 }
 
 export interface VisualizerContext {
@@ -43,28 +47,31 @@ export interface Visualizer {
  * -2..2, so twice this value must stay under a quarter turn to keep stems above ground.
  */
 export const MAX_BEND_RADIANS = 0.7;
-export const GROUND_Y = -1.15;
-const GROUND_RADIUS = 4.2;
-/** The ground fades from this colour in the middle to the page's dark background at its rim. */
-const GROUND_CENTRE = '#3c4f40';
-const GROUND_RIM = '#0a1110';
+export { GROUND_Y };
+/** The bed's ground goes from this colour in the middle to the colour of the meadow at its rim. */
+const GROUND_CENTRE = '#4f6340';
+const GROUND_RIM = '#5d7040';
+const CALM: ArrayLike<number> = [];
 /** Each plant's colours are multiplied by a tint between these two, so no two look stamped. */
 const TINT_COOL = '#cfe8d8';
 const TINT_WARM = '#fff4d2';
 
 /**
  * When frames stay slower than SLOW_FRAME_SECONDS for PATIENCE_SECONDS, the garden draws
- * one step less: first without shadows, then half and then a quarter of the plants.
+ * one step less: first without shadows and with half the field's grass and flowers
+ * and half the trees, then half and then a quarter of the plants, with no grass around
+ * them and a quarter and then none of the trees. Measured without a GPU, the trees are
+ * the costliest thing around the bed; see docs/evidence/setting.md.
  * Designed. It never steps back up, so the picture cannot flicker between two levels.
  * Only what is drawn changes: the simulation still moves every stem.
  */
 const SLOW_FRAME_SECONDS = 1 / 20;
 const PATIENCE_SECONDS = 1.5;
-const QUALITY: readonly { shadows: boolean; share: number }[] = [
-	{ shadows: true, share: 1 },
-	{ shadows: false, share: 1 },
-	{ shadows: false, share: 0.5 },
-	{ shadows: false, share: 0.25 },
+const QUALITY: readonly { shadows: boolean; share: number; field: number; wilds: number }[] = [
+	{ shadows: true, share: 1, field: 1, wilds: 1 },
+	{ shadows: false, share: 1, field: 0.5, wilds: 0.5 },
+	{ shadows: false, share: 0.5, field: 0, wilds: 0.25 },
+	{ shadows: false, share: 0.25, field: 0, wilds: 0 },
 ];
 
 /** Instanced mesh name and shape of each species. Shapes are one unit tall; see plants.ts. */
@@ -78,10 +85,10 @@ const ORDER: readonly Band[] = ['bass', 'mid', 'high'];
 const finite = (value: number | undefined) => (Number.isFinite(value) ? (value as number) : 0);
 const unit = (value: number | undefined) => Math.min(1, Math.max(0, finite(value)));
 
-/** The bed: a disc that fades into the page background at its rim. */
+/** The bed: a disc of ground that meets the meadow around it at its rim. */
 function createGround(THREE: typeof Three): Three.Mesh {
 	// A disc has one vertex in the middle and the rest on the rim, so two colours make a
-	// gradient that hides the edge of the bed against the background.
+	// gradient, and the rim takes the meadow's colour so that no edge shows.
 	const disc = new THREE.CircleGeometry(GROUND_RADIUS, 64);
 	const centre = new THREE.Color(GROUND_CENTRE);
 	const rim = new THREE.Color(GROUND_RIM);
@@ -141,12 +148,13 @@ function createTips(THREE: typeof Three, count: number) {
 	return { mesh, material };
 }
 
-/** A soft fill from the sky and one key light that casts the shadows. */
+/** A soft fill from the sky and the ground, and the sun as the key light that casts the shadows. */
 function createLights(THREE: typeof Three) {
-	const fill = new THREE.HemisphereLight('#dff5e6', '#1a2622', 1.4);
-	const key = new THREE.DirectionalLight('#fff1d6', 1.5);
+	const fill = new THREE.HemisphereLight('#d6e6f2', '#8a8558', 2.2);
+	const key = new THREE.DirectionalLight('#ffdca8', 1.5);
 	key.name = 'Key light';
-	key.position.set(4, 7, 5);
+	// A directional light shines from its position toward the origin: put it where the sun is.
+	key.position.set(...SUN_DIRECTION).normalize().multiplyScalar(12);
 	key.castShadow = true;
 	key.shadow.mapSize.set(2048, 2048);
 	key.shadow.camera.left = key.shadow.camera.bottom = -GROUND_RADIUS;
@@ -194,7 +202,8 @@ export function createVisualizer({ scene, THREE, options }: VisualizerContext): 
 	const stalks = species[2]!;
 	const { mesh: tips, material: tipMaterial } = createTips(THREE, stalks.mesh.count);
 	const { fill, key } = createLights(THREE);
-	root.add(createGround(THREE), ...species.map(({ mesh }) => mesh), tips, fill, key);
+	const surroundings = createSurroundings(THREE, scene);
+	root.add(surroundings.group, createGround(THREE), ...species.map(({ mesh }) => mesh), tips, fill, key);
 
 	// Scratch objects reused every frame: update() allocates nothing.
 	const matrix = new THREE.Matrix4();
@@ -205,8 +214,9 @@ export function createVisualizer({ scene, THREE, options }: VisualizerContext): 
 	const axis = new THREE.Vector3();
 	const vertical = new THREE.Vector3(0, 1, 0);
 
-	const watchFrameTime = createFrameWatch(({ shadows, share }, level) => {
+	const watchFrameTime = createFrameWatch(({ shadows, share, field, wilds }, level) => {
 		key.castShadow = shadows;
+		surroundings.thin(field, wilds);
 		// Stems are planted in random order, so drawing the first part of each species thins it evenly.
 		for (const { mesh, total } of species) mesh.count = Math.ceil(total * share);
 		tips.count = stalks.mesh.count;
@@ -247,6 +257,10 @@ export function createVisualizer({ scene, THREE, options }: VisualizerContext): 
 
 			key.intensity = 1.5 + unit(values.daylight) * 3.5;
 			tipMaterial.emissiveIntensity = 0.2 + unit(values.glow) * 2.2;
+			surroundings.update({
+				gusts: values.gusts ?? CALM, windRadians: wind, daylight: unit(values.daylight),
+				deltaSeconds: Math.max(0, finite(delta)), reducedMotion,
+			});
 		},
 		resize(viewport) {
 			// The host owns the camera and renderer size; nothing here depends on resolution.
@@ -256,6 +270,7 @@ export function createVisualizer({ scene, THREE, options }: VisualizerContext): 
 			if (disposed) return;
 			disposed = true;
 			scene.remove(root);
+			surroundings.leave();
 			freeResources(root);
 			// An instanced mesh also owns GPU buffers for its matrices and colours.
 			for (const { mesh } of species) mesh.dispose();
