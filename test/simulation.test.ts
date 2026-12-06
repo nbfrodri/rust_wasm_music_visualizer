@@ -78,3 +78,45 @@ test('step reuses one output array instead of allocating each frame', () => {
 	assert.equal(simulation.step(bassOnly, frame, damping), simulation.bends);
 	assert.equal(simulation.step(silence, frame, damping), simulation.bends);
 });
+
+// Wind: stems that have a place feel the sound when the gust has travelled to them.
+const upwind = { band: 'bass' as const, frequencyHz: 0.8, x: -3, z: 0 };
+const downwind = { band: 'bass' as const, frequencyHz: 0.8, x: 3, z: 0 };
+
+test('a stem further downwind starts to bend later', () => {
+	const simulation = createSimulation(kernel, [upwind, downwind]);
+	for (let i = 0; i < 12; i++) simulation.step(bassOnly, frame, damping, 0);
+	assert.ok(simulation.bends[0]! > 0.02, `upwind stem moved: ${simulation.bends[0]}`);
+	assert.equal(simulation.bends[1], 0, 'the gust has not arrived downwind');
+	for (let i = 0; i < 90; i++) simulation.step(bassOnly, frame, damping, 0);
+	assert.ok(simulation.bends[1]! > 0.1, `downwind stem moved: ${simulation.bends[1]}`);
+});
+
+test('turning the wind around swaps which stem bends first', () => {
+	const simulation = createSimulation(kernel, [upwind, downwind]);
+	for (let i = 0; i < 12; i++) simulation.step(bassOnly, frame, damping, Math.PI);
+	assert.equal(simulation.bends[0], 0);
+	assert.ok(simulation.bends[1]! > 0.02);
+});
+
+test('reset also forgets the wind still on its way', () => {
+	const simulation = createSimulation(kernel, [upwind, downwind]);
+	for (let i = 0; i < 12; i++) simulation.step(bassOnly, frame, damping, 0);
+	simulation.reset();
+	for (let i = 0; i < 120; i++) simulation.step(silence, frame, damping, 0);
+	assert.deepEqual([...simulation.bends], [0, 0]);
+	assert.ok(simulation.gusts.every((gust) => gust === 0));
+});
+
+test('the gust profile rises at the upwind edge first and is calm in silence', () => {
+	const simulation = createSimulation(kernel, [upwind]);
+	const last = simulation.gusts.length - 1;
+	for (let i = 0; i < 240; i++) simulation.step(silence, frame, damping, 0);
+	assert.ok(simulation.gusts.every((gust) => gust === 0));
+	for (let i = 0; i < 30; i++) simulation.step(bassOnly, frame, damping, 0);
+	assert.ok(simulation.gusts[0]! > 0.1, `edge: ${simulation.gusts[0]}`);
+	assert.equal(simulation.gusts[last], 0, 'the far end of the field is still calm');
+	for (let i = 0; i < 240; i++) simulation.step(bassOnly, frame, damping, 0);
+	assert.ok(simulation.gusts[last]! > 0.1, `far end: ${simulation.gusts[last]}`);
+	assert.ok(simulation.gusts.every((gust) => gust >= 0 && gust <= 1));
+});
