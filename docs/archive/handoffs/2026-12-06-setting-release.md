@@ -1,7 +1,7 @@
 # Handoff: the setting, from pull request to `v1.1.0`
 
-- **Status:** in progress
-- **Last updated:** 2026-12-06 14:25
+- **Status:** done
+- **Last updated:** 2026-12-06 14:50
 - **Tool:** Claude Code
 - **Branch:** `feat/immersive-field`, pull request [#5](https://github.com/nbfrodri/rust_wasm_music_visualizer/pull/5)
 - **Plan / issue:** none; asked for by the owner after the A3 release. Described in [concept](../concept.md#the-setting) and [architecture](../architecture.md#wind-and-setting), measured in [evidence](../evidence/setting.md).
@@ -15,14 +15,11 @@ Put the garden in a real place (meadow, flowers, a fantasy medieval country, sky
 - `v1.0.0` (A3) is tagged on `main` and published at <https://nbfrodri.github.io/rust_wasm_music_visualizer/>.
 - The setting and the travelling wind are built, tested and documented on this branch.
 - Checked on 2026-12-06: `pnpm run check`; 12 Rust tests; 104 unit tests; 21 browser tests, locally (7.0 min) and in CI on the pull request (job 8 min).
-- The owner approved merging pull request #5 and tagging `v1.1.0` on 2026-12-06. The assistant's attempt to merge was stopped by its permission check, so the merge has not happened.
+- The owner approved merging pull request #5 and tagging `v1.1.0` on 2026-12-06. Pull request #5 was merged as `66d67a5`, CI passed on `main`, the site was published and `v1.1.0` was tagged on that commit.
 
 ## Next
 
-1. Merge pull request #5 into `main` (the owner, or the assistant once allowed).
-2. Wait for CI on `main`: the `check` job, then `deploy`. Confirm the page and `wasm/visualizer_kernel.wasm` both answer 200 at the address above.
-3. Create the annotated tag `v1.1.0` on the merge commit and push it. Tags must be annotated `vX.Y.Z`; the pre-push hook checks.
-4. In `docs/roadmap.md`, change "`v1.1.0`, not yet tagged" to "`v1.1.0`", set this file to `Status: done` and move it to `docs/archive/handoffs/`, in one small pull request.
+Nothing for a tool. What is left is the owner's, below.
 
 ## Left to the owner
 
