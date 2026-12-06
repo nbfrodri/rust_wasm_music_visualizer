@@ -1,6 +1,15 @@
 import type * as Three from 'three';
 
-/** Helpers for building one mesh out of many simple shapes. */
+/** Helpers for building one mesh out of many simple shapes, and the colours those shapes share. */
+
+export const STONE = '#b9b2a2';
+export const STONE_DARK = '#958f82';
+export const SLATE = '#4d5896';
+export const TILE = '#a8523a';
+export const THATCH = '#b59a58';
+export const PLASTER = '#e6dcc0';
+export const TIMBER = '#5b4030';
+export const WINDOW = '#2b2a33';
 
 /** Give every corner of a shape one colour, so shapes of different colours can share a material. */
 export function paint<Shape extends Three.BufferGeometry>(
@@ -69,4 +78,12 @@ export function faceted(shape: Three.BufferGeometry): Three.BufferGeometry {
 	if (flat !== shape) shape.dispose();
 	flat.computeVertexNormals();
 	return flat;
+}
+
+/** A ridged roof lying along x: `length` long, `width` across and `rise` high, with its eaves at height 0. */
+export function ridge(THREE: typeof Three, length: number, width: number, rise: number): Three.BufferGeometry {
+	// A cylinder with three sides is a prism with a triangle for its ends. Turned, one
+	// corner of the triangle points up: 1 above the middle, the other two 0.5 below it.
+	const prism = new THREE.CylinderGeometry(1, 1, length, 3).rotateX(-Math.PI / 2).rotateY(Math.PI / 2);
+	return faceted(prism.translate(0, 0.5, 0).scale(1, rise / 1.5, width / Math.sqrt(3)));
 }

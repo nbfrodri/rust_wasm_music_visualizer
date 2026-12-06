@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BED_RADIUS, GROUND_RADIUS, GROUND_Y } from '../src/garden/layout.ts';
-import { CASTLE, groundAt, heightAt, WINDMILL } from '../src/visualizers/terrain.ts';
+import { CASTLE, groundAt, heightAt, inWater, POND, RUIN, WATER_Y, WINDMILL } from '../src/visualizers/terrain.ts';
 
 test('the bed is flat, so the plants of the garden stand where the layout put them', () => {
 	for (let angle = 0; angle < 6.28; angle += 0.3) {
@@ -37,4 +37,22 @@ test('the castle and the windmill stand on rises of their own', () => {
 	assert.ok(heightAt(...CASTLE) > 2);
 	assert.ok(heightAt(...WINDMILL) > heightAt(WINDMILL[0] + 8, WINDMILL[1]) );
 	assert.equal(groundAt(0, 0), GROUND_Y);
+});
+
+test('the ruin stands on a rise, and the pond lies in a hollow that holds its water', () => {
+	assert.ok(heightAt(...RUIN) > heightAt(RUIN[0] + 9, RUIN[1]) + 1);
+	assert.ok(WATER_Y > groundAt(...POND), 'water over the bottom');
+	assert.ok(inWater(...POND));
+	let wet = 0;
+	// The shore is where the ground comes up through the water: a closed line round the middle.
+	for (let step = 0; step < 16; step++) {
+		const angle = (step / 16) * Math.PI * 2;
+		for (let away = 0; away < 6; away += 0.25) {
+			const [x, z] = [POND[0] + Math.cos(angle) * away, POND[1] + Math.sin(angle) * away];
+			if (inWater(x, z)) { wet++; assert.ok(groundAt(x, z) < WATER_Y); }
+			if (away >= 4) assert.equal(inWater(x, z), false, `dry ${away} from the middle`);
+		}
+	}
+	assert.ok(wet > 60, `${wet} wet places`);
+	assert.equal(inWater(0, 0), false);
 });

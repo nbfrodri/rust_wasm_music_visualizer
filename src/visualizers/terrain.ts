@@ -1,14 +1,27 @@
 import { GROUND_RADIUS, GROUND_Y } from '../garden/layout.ts';
 
 /**
- * The shape of the land. The bed is flat, the meadow around it rolls, and the land
- * rises under the castle and the windmill. Everything that stands on the ground asks
- * this module how high the ground is there. All numbers here are Designed.
+ * The shape of the land. The bed is flat, the meadow around it rolls, the land rises
+ * under the castle, the windmill and the ruin, and dips where the pond lies. Everything
+ * that stands on the ground asks this module how high the ground is there. All numbers
+ * here are Designed.
  */
 
-/** Where the castle and the windmill stand, as x and z. */
+/** Where the castle, the windmill, the ruined tower and the pond are, as x and z. */
 export const CASTLE: readonly [number, number] = [-5.3, -29.3];
 export const WINDMILL: readonly [number, number] = [-11.1, -11.5];
+export const RUIN: readonly [number, number] = [4, 27];
+export const POND: readonly [number, number] = [11, 13];
+/** Plots of wheat: the middle of each as x and z, and the way its long side runs, in radians from x toward z. */
+export const PLOTS: readonly (readonly [number, number, number])[] = [
+	[3, -15.5, 0.25], [15.5, -1.5, 1.3], [-5.5, 15.5, -0.2], [-15.8, -3, 1.5],
+];
+/** Half the length and half the width of a plot. */
+export const PLOT_HALF: readonly [number, number] = [3.5, 2.25];
+/** How far the hollow of the pond reaches, how deep it is, and how deep the water stands in it. */
+const POND_REACH = 4;
+const POND_DEPTH = 0.6;
+const WATER_DEPTH = 0.32;
 
 /** Swells of the meadow: how often each repeats along x and z, its phase and its weight. */
 const SWELLS: readonly (readonly [number, number, number, number])[] = [
@@ -21,10 +34,12 @@ const FAR_SWELL = 1.5;
 /** Past this distance the land flattens again, so it meets the foot of the hills. */
 const FLAT_FROM = 30;
 const FLAT_BY = 38;
-/** A rounded rise: where, how far from its middle it reaches and how high it is. */
+/** A rounded rise, or a hollow when its height is negative: where, how far from its middle it reaches and how high it is. */
 const KNOLLS: readonly { at: readonly [number, number]; reach: number; height: number }[] = [
 	{ at: CASTLE, reach: 9, height: 2.6 },
 	{ at: WINDMILL, reach: 5, height: 0.9 },
+	{ at: RUIN, reach: 7, height: 2.2 },
+	{ at: POND, reach: POND_REACH, height: -POND_DEPTH },
 ];
 
 /** 0 below `from`, 1 above `to`, and a smooth slope between them. */
@@ -51,3 +66,11 @@ export function heightAt(x: number, z: number): number {
 
 /** The height of the ground at x, z in the scene. */
 export const groundAt = (x: number, z: number): number => GROUND_Y + heightAt(x, z);
+
+/** The height of the pond's surface in the scene. */
+export const WATER_Y = groundAt(...POND) + WATER_DEPTH;
+
+/** Whether x, z is under the pond, where nothing that grows on land should be planted. */
+export function inWater(x: number, z: number): boolean {
+	return Math.hypot(x - POND[0], z - POND[1]) < POND_REACH && groundAt(x, z) < WATER_Y;
+}

@@ -169,7 +169,7 @@ function createHills(THREE: typeof Three, next: () => number): Three.Mesh {
 /** A ring of clouds, each a row of flattened balls. One mesh, so drifting is one rotation. */
 function createClouds(THREE: typeof Three, next: () => number): Three.Mesh {
 	const between = (min: number, max: number) => min + (max - min) * next();
-	const CLOUDS = 9;
+	const CLOUDS = 17;
 	const PUFFS = 5;
 	const parts: Three.BufferGeometry[] = [];
 	const place = new THREE.Matrix4();
@@ -177,16 +177,19 @@ function createClouds(THREE: typeof Three, next: () => number): Three.Mesh {
 	for (let cloud = 0; cloud < CLOUDS; cloud++) {
 		// Spread round the circle, each pushed a little off its even place.
 		const angle = ((cloud + between(-0.3, 0.3)) / CLOUDS) * Math.PI * 2;
-		const radius = between(48, 74);
-		const height = between(9, 19);
+		const radius = between(44, 78);
+		// Most are low over the hills; every third is a higher, smaller one.
+		const high = cloud % 3 === 2;
+		const height = high ? between(22, 30) : between(9, 19);
+		const scale = high ? 0.6 : 1;
 		// Seen from the garden, the row of puffs runs sideways.
 		turn.makeRotationY(-angle + Math.PI / 2);
 		for (let puff = 0; puff < PUFFS; puff++) {
-			const ball = new THREE.SphereGeometry(1, 14, 9);
+			const ball = new THREE.SphereGeometry(scale, 12, 7);
 			// Wider than tall, and biggest in the middle of the row.
 			const size = 1 - Math.abs(puff - (PUFFS - 1) / 2) / PUFFS;
 			ball.scale(between(3, 4.6) * size, between(1.3, 2) * size, between(2, 3.2) * size);
-			ball.translate((puff - (PUFFS - 1) / 2) * 2.6, between(-0.3, 0.5), between(-0.6, 0.6));
+			ball.translate((puff - (PUFFS - 1) / 2) * 2.6 * scale, between(-0.3, 0.5), between(-0.6, 0.6));
 			ball.applyMatrix4(turn);
 			place.makeTranslation(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
 			ball.applyMatrix4(place);

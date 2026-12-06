@@ -4,12 +4,14 @@ import { strengthAt } from '../garden/wind.ts';
 import { createBackdrop, HAZE } from './backdrop.ts';
 import { createField } from './field.ts';
 import { createFlowers } from './flowers.ts';
+import { createLife } from './life.ts';
 import { createScenery } from './scenery.ts';
 import { createStreaks } from './streaks.ts';
 
 /**
- * Everything around the bed, put together: the backdrop, the scenery, the field of
- * grass and flowers, the drawn wind and the haze that joins the far ground to the sky.
+ * Everything around the bed, put together: the backdrop, the scenery, what lives in it,
+ * the field of grass, wheat and flowers, the drawn wind and the haze that joins the far
+ * ground to the sky.
  */
 
 /** Seed for everything around the bed, so the place is the same on each load. Designed. */
@@ -35,7 +37,7 @@ export interface SurroundingsFrame {
 export interface Surroundings {
 	group: Three.Group;
 	update(frame: SurroundingsFrame): void;
-	/** Draw only these shares, 0..1: `field` of the grass and flowers, `wilds` of the trees, bushes and rocks. */
+	/** Draw only these shares, 0..1: `field` of the grass, wheat and flowers, `wilds` of the trees and smaller things and of what lives there. */
 	thin(field: number, wilds: number): void;
 	/** Give the scene back the fog it had. Call once, when the garden is disposed. */
 	leave(): void;
@@ -47,9 +49,10 @@ export function createSurroundings(THREE: typeof Three, scene: Three.Scene): Sur
 	const streaks = createStreaks(THREE, SEED + 2);
 	const flowers = createFlowers(THREE, SEED + 3);
 	const scenery = createScenery(THREE, SEED + 4);
+	const life = createLife(THREE, SEED + 5, scenery.chimneys);
 	const group = new THREE.Group();
 	group.name = 'Surroundings';
-	group.add(backdrop.group, scenery.group, field.mesh, flowers.mesh, streaks.mesh);
+	group.add(backdrop.group, scenery.group, life.group, field.mesh, flowers.mesh, streaks.mesh);
 
 	// Fog belongs to the scene, not to an object in it, so the garden borrows it.
 	const fogBefore = scene.fog;
@@ -66,6 +69,7 @@ export function createSurroundings(THREE: typeof Three, scene: Three.Scene): Sur
 			field.blow(gusts, windRadians, clock, reducedMotion);
 			flowers.blow(gusts, windRadians, clock, reducedMotion);
 			scenery.blow(gusts, windRadians, clock, deltaSeconds, reducedMotion);
+			life.stir(gusts, windRadians, clock, deltaSeconds, reducedMotion);
 			streaks.flow(gusts, windRadians, deltaSeconds, reducedMotion);
 			// The clouds are far above the middle of the garden, so they follow the wind there.
 			if (!reducedMotion) backdrop.drift(strengthAt(gusts, BED_RADIUS) * CLOUD_DRIFT * deltaSeconds);
@@ -75,12 +79,14 @@ export function createSurroundings(THREE: typeof Three, scene: Three.Scene): Sur
 			field.light(brightness);
 			flowers.light(brightness);
 			scenery.light(brightness);
+			life.light(brightness);
 			fog.color.copy(haze).multiplyScalar(brightness);
 		},
 		thin(share, wilds) {
 			field.thin(share);
 			flowers.thin(share);
 			scenery.thin(wilds);
+			life.thin(wilds);
 		},
 		leave() {
 			scene.fog = fogBefore;

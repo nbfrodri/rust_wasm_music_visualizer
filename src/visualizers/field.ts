@@ -1,11 +1,13 @@
 import type * as Three from 'three';
 import { BED_RADIUS, FIELD_RADIUS, random } from '../garden/layout.ts';
 import { strengthAt } from '../garden/wind.ts';
-import { groundAt } from './terrain.ts';
+import { groundAt, inWater, PLOT_HALF, PLOTS } from './terrain.ts';
 
 /**
- * The grass around the bed. It makes no sound of its own: it only shows the wind, so
- * a gust can be seen crossing the field and rolling on toward the hills.
+ * The grass around the bed, and the wheat in its plots. They make no sound of their
+ * own: they only show the wind, so a gust can be seen crossing the field and rolling
+ * on toward the hills. Wheat is planted close and stands straight, so a gust shows in
+ * it as a wave.
  *
  * Every blade is three triangles: two corners on the ground, two halfway up and one
  * tip. All blades share one mesh, so the whole field is one draw call. Wind moves the
@@ -13,7 +15,9 @@ import { groundAt } from './terrain.ts';
  * All sizes, counts and colours here are Designed.
  */
 
-const TUFTS = 2600;
+const TUFTS = 4400;
+/** Every third tuft is wheat, so that drawing only part of the list thins grass and wheat alike. */
+const WHEAT_EVERY = 3;
 const BLADES_PER_TUFT = 3;
 /** Ground left, ground right, middle left, middle right, tip. */
 const VERTICES_PER_BLADE = 5;
@@ -77,31 +81,52 @@ function plant(THREE: typeof Three, seed: number): Planting {
 	const root = new THREE.Color('#44572a');
 	const green = new THREE.Color('#7f9846');
 	const straw = new THREE.Color('#bfa965');
+	const gold = new THREE.Color('#e3c460');
+	const ripe = new THREE.Color('#c9a343');
+	const stalk = new THREE.Color('#8a7a3a');
 	const tip = new THREE.Color();
 	const middle = new THREE.Color();
 
 	for (let tuft = 0; tuft < TUFTS; tuft++) {
-		const angle = between(0, Math.PI * 2);
-		// The power puts more tufts close to the bed, where they are seen, than far away.
-		const radius = BED_RADIUS + 0.5 + (FIELD_RADIUS - BED_RADIUS - 0.5) * next() ** 1.35;
-		const x = Math.cos(angle) * radius;
-		const z = Math.sin(angle) * radius;
+		const wheat = tuft % WHEAT_EVERY === WHEAT_EVERY - 1;
+		let x: number;
+		let z: number;
+		if (wheat) {
+			// Anywhere in its plot: so far along the plot and so far across it.
+			const [plotX, plotZ, turn] = PLOTS[Math.floor(tuft / WHEAT_EVERY) % PLOTS.length]!;
+			const along = between(-PLOT_HALF[0], PLOT_HALF[0]);
+			const across = between(-PLOT_HALF[1], PLOT_HALF[1]);
+			x = plotX + along * Math.cos(turn) - across * Math.sin(turn);
+			z = plotZ + along * Math.sin(turn) + across * Math.cos(turn);
+		} else {
+			do {
+				const angle = between(0, Math.PI * 2);
+				// The power puts more tufts close to the bed, where they are seen, than far away.
+				const radius = BED_RADIUS + 0.5 + (FIELD_RADIUS - BED_RADIUS - 0.5) * next() ** 1.35;
+				x = Math.cos(angle) * radius;
+				z = Math.sin(angle) * radius;
+			} while (inWater(x, z));
+		}
 		places.set([x, z, between(0, Math.PI * 2)], tuft * 3);
-		// Some tufts are green, some dry.
-		tip.lerpColors(green, straw, next());
-		middle.lerpColors(root, tip, MIDDLE);
+		// Some tufts of grass are green, some dry; wheat is gold, riper in places.
+		if (wheat) tip.lerpColors(gold, ripe, next());
+		else tip.lerpColors(green, straw, next());
+		const foot = wheat ? stalk : root;
+		middle.lerpColors(foot, tip, MIDDLE);
+		const spread = wheat ? 0.14 : 0.2;
+		const droop = wheat ? 0.08 : 0.25;
 		for (let blade = 0; blade < BLADES_PER_TUFT; blade++) {
 			const first = (tuft * BLADES_PER_TUFT + blade) * VERTICES_PER_BLADE;
 			const facing = between(0, Math.PI * 2);
-			const height = between(0.45, 1.1);
+			const height = wheat ? between(0.85, 1.15) : between(0.45, 1.1);
 			const halfWidth = between(0.025, 0.05);
-			const baseX = x + between(-0.2, 0.2);
-			const baseZ = z + between(-0.2, 0.2);
+			const baseX = x + between(-spread, spread);
+			const baseZ = z + between(-spread, spread);
 			const acrossX = Math.cos(facing) * halfWidth;
 			const acrossZ = Math.sin(facing) * halfWidth;
 			// The tip hangs to one side, and the middle follows part of the way: a curve at rest.
-			const hangX = between(-0.25, 0.25) * height;
-			const hangZ = between(-0.25, 0.25) * height;
+			const hangX = between(-droop, droop) * height;
+			const hangZ = between(-droop, droop) * height;
 			const midX = baseX + hangX * MIDDLE_SHARE;
 			const midZ = baseZ + hangZ * MIDDLE_SHARE;
 			// The land rolls: the blade stands on the ground where it grows.
@@ -115,7 +140,7 @@ function plant(THREE: typeof Three, seed: number): Planting {
 				baseX + hangX, ground + height, baseZ + hangZ,
 			], first * 3);
 			colours.set([
-				root.r, root.g, root.b, root.r, root.g, root.b,
+				foot.r, foot.g, foot.b, foot.r, foot.g, foot.b,
 				middle.r, middle.g, middle.b, middle.r, middle.g, middle.b,
 				tip.r, tip.g, tip.b,
 			], first * 3);
